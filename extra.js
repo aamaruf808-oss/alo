@@ -1,0 +1,66 @@
+// Profiles, TMDB details and episodes, cloud sync, watch party, TV remote, install.
+Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch party','ওয়াচ পার্টি'],partyh:['Everyone enters the same code and opens their own copy of the video.','সবাই একই কোড দেবে আর নিজের ভিডিও খুলবে।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
+const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
+let sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
+const profiles=()=>store.get('profiles',[]),pid=()=>store.get('profile','');
+function reloadData(){saved=store.get('saved',{});prog=store.get('prog',{});rate=store.get('rate',{});render()}
+
+const baseRender=render;
+render=function(){baseRender();if(tab!=='set'||$('#q').value.trim())return;
+const p=[{id:'',name:t('main')},...profiles()];
+const cloud=!on?`<span class="note">${t('off')}</span>`:user?`<span>${esc(user.email)}</span><button class="btn" data-x="out">${t('signout')}</button>`:`<input id="em" type="email" aria-label="${t('email')}" placeholder="${t('email')}"><input id="pw" type="password" aria-label="${t('pass')}" placeholder="${t('pass')}"><button class="btn pri" data-x="in">${t('signin')}</button><button class="btn" data-x="up">${t('signup')}</button>`;
+$('.set').insertAdjacentHTML('beforeend',`<div class="group"><h3>${t('prof')}</h3>${opt(t('prof'),p.map(x=>`<button class="btn ${x.id===pid()?'on':''}" data-x="prof" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join(''))}${opt(t('add'),`<input id="pn" maxlength="20" aria-label="${t('name')}" placeholder="${t('name')}"><button class="btn" data-x="add">${t('add')}</button>`)}${opt(t('cloud'),cloud)}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`)};
+
+const baseDetail=detail;
+detail=async function(f){baseDetail(f);const m=/^([tv])(\d+)$/.exec(f.id),k=store.get('key','');if(!m||!k)return;
+const type=m[1]==='t'?'movie':'tv';
+try{const r=await fetch(`https://api.themoviedb.org/3/${type}/${m[2]}?api_key=${encodeURIComponent(k)}&append_to_response=credits,videos`);if(!r.ok)return;const j=await r.json();
+const box=dlg.querySelector(`[data-save="${f.id}"]`)?.closest('.det>div');if(!box)return;
+const v=(j.videos?.results||[]).find(x=>x.site==='YouTube'&&x.type==='Trailer');
+box.insertAdjacentHTML('beforeend',`<p class="note">${t('score')}: ${(+j.vote_average||0).toFixed(1)}</p><p><b>${t('cast')}:</b> ${esc((j.credits?.cast||[]).slice(0,6).map(c=>c.name).join(', '))}</p>${v?`<p><a class="btn" style="display:inline-block;color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.key)}">${t('trailer')}</a></p>`:''}${type==='tv'?`<h3>${t('seasons')}</h3><div class="filters">${(j.seasons||[]).filter(s=>s.season_number>0).map(s=>`<button class="btn" data-x="season" data-v="${s.season_number}" data-f="${f.id}">${s.season_number}</button>`).join('')}</div><div id="eps"></div>`:''}`)}catch{}};
+
+async function season(fid,n){const f=by(fid),k=store.get('key','');try{const r=await fetch(`https://api.themoviedb.org/3/tv/${fid.slice(1)}/season/${n}?api_key=${encodeURIComponent(k)}`);if(!r.ok)return;const j=await r.json();
+$('#eps').innerHTML=(j.episodes||[]).map(e=>{const id=`${fid}s${n}e${e.episode_number}`;const item={...f,id,title:`${f.title} S${n}E${e.episode_number}`,en:e.overview,bn:e.overview};if(!by(id))found.push(item);return `<div class="opt"><div>${e.episode_number}. ${esc(e.name)}</div><button class="btn" data-play="${id}">▶</button></div>`}).join('')}catch{}}
+
+const basePlayer=player;
+player=function(f){basePlayer(f);const v=$('#v');
+v.insertAdjacentHTML('afterend',on?`<div class="field"><b>${t('party')}</b><input id="rm" maxlength="12" aria-label="${t('room')}" placeholder="${t('room')}" style="width:130px"><button class="btn" data-x="join">${t('join')}</button><span class="note">${t('partyh')}</span></div>`:'');
+for(const ev of['play','pause','seeked'])v.addEventListener(ev,()=>{if(room&&Date.now()>quiet)room.send({type:'broadcast',event:'s',payload:{time:v.currentTime,paused:v.paused}})})};
+function join(code){if(!code||!sb)return;leave();room=sb.channel('party-'+code.toUpperCase());
+room.on('broadcast',{event:'s'},({payload:p})=>{const v=$('#v');if(!v)return;quiet=Date.now()+800;if(Math.abs(v.currentTime-p.time)>1)v.currentTime=p.time;p.paused?v.pause():v.play().catch(()=>{})}).subscribe(s=>{if(s==='SUBSCRIBED')toast('joined')})}
+function leave(){if(room){sb.removeChannel(room);room=null}}
+dlg.addEventListener('close',leave);
+
+const dump=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^alo\.((p\d+\.)?(saved|prog|rate)|profiles)$/.test(k))o[k]=localStorage.getItem(k)}}catch{}return o};
+let ready=false;
+async function push(){if(!user||!ready)return;const at=Date.now();const{error}=await sb.from('user_data').upsert({user_id:user.id,data:dump(),stamp:at});if(!error)store.set('stamp',at)}
+window.onUserData=()=>{store.set('stamp',Date.now());clearTimeout(pushT);pushT=setTimeout(push,2000)};
+const wipe=()=>{for(const k of Object.keys(dump()))localStorage.removeItem(k)};
+// First sign-in on a device takes the cloud copy; after that the newest copy wins.
+// Another account's local data is never uploaded.
+async function pull(){ready=false;const{data,error}=await sb.from('user_data').select('data,stamp').maybeSingle();if(error)return;
+const owner=store.get('owner',''),mine=owner===user.id;
+try{if(owner&&!mine){wipe();store.set('profile','')}
+if(data&&(!mine||data.stamp>store.get('stamp',0))){wipe();for(const[k,v]of Object.entries(data.data))localStorage.setItem(k,v);store.set('stamp',data.stamp)}}catch{}
+store.set('owner',user.id);ready=true;reloadData();if(!data||data.stamp<store.get('stamp',0))push()}
+if(on){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>{sb=supabase.createClient(C.url,C.key);sb.auth.onAuthStateChange((e,session)=>{const was=user?.id;user=session?.user||null;if(user&&user.id!==was)setTimeout(pull,0);if(tab==='set')render()})};document.head.append(s)}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const{x,v,f}=b.dataset;
+if(x==='prof'){store.set('profile',v);reloadData()}
+else if(x==='add'){const name=$('#pn').value.trim();if(!name)return;const id='p'+Date.now();store.set('profiles',[...profiles(),{id,name}]);store.set('profile',id);window.onUserData();reloadData()}
+else if(x==='season')season(f,+v)
+else if(x==='join')join($('#rm').value.trim())
+else if(x==='install'){installEv?.prompt();installEv=null;render()}
+else if((x==='in'||x==='up')&&sb){const c={email:$('#em').value.trim(),password:$('#pw').value};const r=x==='in'?await sb.auth.signInWithPassword(c):await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error){$('#toast').innerHTML=`<span class="btn pri">${esc(r.error.message)}</span>`;setTimeout(()=>$('#toast').innerHTML='',3500)}else if(x==='up'&&!r.data.session)toast('check')}
+else if(x==='out'&&sb){await sb.auth.signOut();render()}});
+
+// TV remote: arrows move focus to the nearest control
+document.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||/INPUT|SELECT|TEXTAREA|VIDEO/.test(e.target.tagName)||($('#v')&&d[0]))return;
+const els=[...(dlg.open?dlg:document).querySelectorAll('button,a[href],input,select')].filter(x=>x.offsetParent||getComputedStyle(x.parentElement).position==='fixed');
+const a=document.activeElement;if(!els.includes(a)){e.preventDefault();els[0]?.focus();return}
+const c=x=>{const r=x.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[ax,ay]=c(a);let best,score=1e9;
+for(const x of els){if(x===a)continue;const[bx,by_]=c(x),f=(bx-ax)*d[0]+(by_-ay)*d[1],side=Math.abs((bx-ax)*d[1])+Math.abs((by_-ay)*d[0]);if(f>4&&f+side*3<score){score=f+side*3;best=x}}
+if(best){e.preventDefault();best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}});
+
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(tab==='set')render()});
+if('serviceWorker'in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}

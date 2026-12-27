@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alo media hub</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#090d12">
+<meta name="claude:search" content="Alo is a media hub web app in English and Bangla. Browse classic and open films, filter and sort them, keep a watchlist and history, play your own videos with subtitles, and adjust settings. Dark cinematic look.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;700&family=Hind+Siliguri:wght@400;600&display=swap">
+<style>
+/* dark cinema: side rail on desktop, tab bar on phone */
+:root{color-scheme:dark;--bg:#090d12;--panel:#111821;--hi:#1a2430;--line:#243140;--ink:#f1f4f8;--mute:#94a3b5;--acc:#f5b942;--on:#171000;--d:'Sora','Hind Siliguri',system-ui,sans-serif;--b:'Manrope','Hind Siliguri',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--b);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--d);line-height:1.2;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn,select,input,textarea{background:var(--hi);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:0}
+button{cursor:pointer}
+.btn{font-weight:700;transition:filter .2s}.btn:hover{filter:brightness(1.25)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.on{color:var(--acc)!important;border-color:var(--acc)!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.calm *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<style>
+aside{position:fixed;inset:0 auto 0 0;width:220px;background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.logo{font:800 26px var(--d);color:var(--acc);padding:0 12px 18px}
+aside button{display:flex;gap:12px;align-items:center;background:none;border:1px solid transparent;border-radius:12px;padding:11px 12px;color:var(--mute);font-weight:700;text-align:left}
+aside button.on{background:var(--hi)}
+aside svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{margin-left:220px;padding:18px 28px 50px;max-width:1500px}
+.top{display:flex;gap:10px;margin-bottom:18px}
+#q{flex:1;max-width:480px}#lang{margin-left:auto}
+@media(max-width:760px){aside{inset:auto 0 0 0;width:auto;flex-direction:row;justify-content:space-around;padding:6px 4px;border:0;border-top:1px solid var(--line)}.logo{display:none}aside button{flex-direction:column;gap:2px;font-size:11px;padding:6px}.wrap{margin:0;padding:14px 16px 90px}}
+</style>
+<aside id="nav" aria-label="Main"></aside>
+<div class="wrap">
+<div class="top"><input id="q" type="search" aria-label="Search"><button class="btn" id="lang"></button></div>
+<style>
+.hero{position:relative;border-radius:24px;min-height:370px;display:flex;align-items:end;padding:28px;overflow:hidden;isolation:isolate}
+.hero>.art{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#090d12f2,#090d1233 70%)}
+.hero h2{font-size:clamp(30px,6vw,56px);font-weight:800}
+.hero p{max-width:52ch;margin:8px 0 16px}
+.dots{position:absolute;right:20px;top:20px;display:flex;gap:6px}
+.dots button{width:22px;height:6px;border:0;border-radius:9px;background:#fff5}.dots .on{background:var(--acc)}
+.sec{margin-top:32px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.head h3{font-size:19px}
+.arrows{display:flex;gap:6px}.arrows .btn{padding:4px 12px}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px;scrollbar-width:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:18px 14px}
+.card{flex:0 0 160px;min-width:0;scroll-snap-align:start;background:none;border:0;text-align:left;transition:transform .25s}
+.card:hover{transform:translateY(-6px)}
+.poster{aspect-ratio:2/3;border-radius:16px;position:relative;overflow:hidden;display:flex;align-items:end;padding:12px;font:700 17px/1.2 var(--d);background-size:cover;background-position:center;border:1px solid #ffffff14;box-shadow:0 10px 24px #0007}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc)}
+.card small{display:block;color:var(--mute);margin-top:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.filters .btn{border-radius:99px;padding:7px 16px}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center}
+.set{max-width:720px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px 18px;margin-top:16px}
+.group h3{font-size:15px;color:var(--acc);padding:14px 0 4px}
+.opt{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.opt>div:first-child{flex:1 1 220px}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent}.sw.on{border-color:#fff!important}
+textarea{width:100%;min-height:80px;margin-bottom:12px}
+</style>
+<main id="app"></main>
+<p class="note" style="margin-top:40px">Alo hosts no movies. Sample catalog of classic and open films. Posters are generated art unless TMDB is connected.<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</div>
+<style>
+dialog{margin:auto;width:min(920px,calc(100% - 20px));max-height:94%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px}
+dialog::backdrop{background:#000d;backdrop-filter:blur(6px)}
+.det{display:grid;grid-template-columns:200px 1fr;gap:22px}
+.det .acts{margin-top:16px}
+.stars button{background:none;border:0;font-size:26px;color:var(--line)}.stars .on{color:var(--acc)!important}
+dialog video{width:100%;max-height:58vh;background:#000;border-radius:14px;margin:12px 0}
+video::cue{font-family:var(--b);background:#000b}
+.field{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#u{flex:1 1 220px}
+@media(max-width:560px){.det{grid-template-columns:1fr}.det .poster{width:150px}}
+</style>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9"></div>
+<script>
+const $=s=>document.querySelector(s);
+const USERKEYS=['saved','prog','rate'];
+const pk=k=>{let p='';try{p=JSON.parse(localStorage.getItem('alo.profile'))||''}catch{}return 'alo.'+(USERKEYS.includes(k)&&p?p+'.':'')+k};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(pk(k)))??d}catch{return d}},set(k,v){try{localStorage.setItem(pk(k),JSON.stringify(v))}catch{}if(USERKEYS.includes(k))window.onUserData?.()},del(k){try{localStorage.removeItem(pk(k))}catch{}if(USERKEYS.includes(k))window.onUserData?.()}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const W={home:['Home','হোম'],browse:['Browse','ব্রাউজ'],lib:['Library','লাইব্রেরি'],mine:['My video','নিজের ভিডিও'],set:['Settings','সেটিংস'],search:['Search movies','মুভি খোঁজো'],all:['All','সব'],comedy:['Comedy','কমেডি'],thriller:['Thriller','থ্রিলার'],scifi:['Sci-Fi','সায়েন্স ফিকশন'],fantasy:['Fantasy','ফ্যান্টাসি'],play:['Play','চালাও'],save:['+ Watchlist','+ ওয়াচলিস্ট'],saved:['✓ In watchlist','✓ ওয়াচলিস্টে আছে'],info:['More info','বিস্তারিত'],surprise:['Surprise me','যেকোনো একটা'],cont:['Continue watching','যেখানে থেমেছিলে'],watch:['My watchlist','আমার ওয়াচলিস্ট'],history:['History','হিস্ট্রি'],classic:['Timeless classics','কালজয়ী ক্লাসিক'],open:['Open movies','ওপেন মুভি'],trend:['Trending this week','এই সপ্তাহের ট্রেন্ডিং'],top:['Your top rated','তোমার সেরা রেটিং'],similar:['More like this','এরকম আরও'],newest:['Newest first','নতুন আগে'],oldest:['Oldest first','পুরোনো আগে'],az:['Title A–Z','নাম A–Z'],none:['No titles found. Try another search.','কিছু পাওয়া যায়নি। অন্যভাবে খোঁজো।'],empty:['Nothing here yet. Add a film to your watchlist or start watching.','এখনও কিছু নেই। ওয়াচলিস্টে যোগ করো বা দেখা শুরু করো।'],rate:['Your rating','তোমার রেটিং'],close:['Close','বন্ধ'],
+own:['Play a video from this device. It is never uploaded.','এই ডিভাইসের ভিডিও চালাও। কোথাও আপলোড হয় না।'],choose:['Open player','প্লেয়ার খোলো'],file:['Video file','ভিডিও ফাইল'],sub:['Subtitle file','সাবটাইটেল ফাইল'],link:['Video link (https://…)','ভিডিও লিংক (https://…)'],load:['Play link','লিংক চালাও'],delay:['Subtitle delay (sec)','সাবটাইটেল দেরি (সেকেন্ড)'],keys:['Keys: Space play/pause, ← → 10s, F fullscreen, M mute','কী: Space চালু/বন্ধ, ← → ১০ সেকেন্ড, F ফুলস্ক্রিন, M মিউট'],full:['Fullscreen','ফুলস্ক্রিন'],nosrc:['No video is attached to this title. Choose your own file or paste a link.','এই টাইটেলে ভিডিও নেই। নিজের ফাইল বেছে নাও বা লিংক দাও।'],err:['This video could not play. Check the link or format, or choose a file.','ভিডিওটা চলল না। লিংক বা ফরম্যাট দেখো, অথবা ফাইল বেছে নাও।'],
+gen:['General','সাধারণ'],look:['Appearance','চেহারা'],player:['Playback','প্লেব্যাক'],data:['Data and accounts','ডেটা ও অ্যাকাউন্ট'],language:['Language','ভাষা'],accent:['Accent color','থিম রং'],calm:['Reduce animations','অ্যানিমেশন কমাও'],speed:['Playback speed','প্লেব্যাক গতি'],size:['Subtitle size','সাবটাইটেলের আকার'],small:['Small','ছোট'],medium:['Medium','মাঝারি'],large:['Large','বড়'],auto:['Autoplay','অটোপ্লে'],resume:['Resume where you left off','যেখানে থেমেছিলে সেখান থেকে'],tmdb:['TMDB API key','TMDB API key'],tmdbh:['Adds real posters and movie search. Stored only in this browser.','আসল পোস্টার ও মুভি সার্চ যোগ করে। শুধু এই ব্রাউজারে থাকে।'],connect:['Connect','যুক্ত করো'],backup:['Backup and restore','ব্যাকআপ ও রিস্টোর'],backuph:['Copy this text to move your watchlist and history to another device.','অন্য ডিভাইসে নিতে এই লেখাটা কপি করো।'],export:['Show backup','ব্যাকআপ দেখাও'],import:['Restore','রিস্টোর'],copy:['Copy','কপি'],clear:['Clear my data','আমার ডেটা মুছো'],sure:['Tap again to erase','মুছতে আবার চাপো'],done:['Done','হয়ে গেছে'],bad:['That backup text is not valid.','ব্যাকআপ লেখাটা ঠিক নেই।'],fail:['Could not reach TMDB. Check the key. The Claude preview blocks outside data, so host the site yourself.','TMDB পাওয়া গেল না। Key দেখো। Claude প্রিভিউতে বাইরের ডেটা বন্ধ, নিজে হোস্ট করো।']};
+const F=(id,title,year,genre,kind,en,bn,src)=>({id,title,year,genre,kind,en,bn,src});
+const films=[
+F('metro','Metropolis',1927,'scifi','classic','A future city is split between the rich above and the workers below.','ভবিষ্যতের শহরে ওপরে ধনী, নিচে শ্রমিক।'),
+F('moon','A Trip to the Moon',1902,'scifi','classic','Astronomers ride a cannon shell to the moon.','বিজ্ঞানীরা কামানের গোলায় চড়ে চাঁদে যায়।'),
+F('nos','Nosferatu',1922,'thriller','classic','The landmark vampire tale of the silent era.','নীরব যুগের বিখ্যাত ভ্যাম্পায়ার গল্প।'),
+F('gen','The General',1926,'comedy','classic','An engineer chases his stolen locomotive.','চালক নিজের চুরি হওয়া ইঞ্জিনের পিছু নেয়।'),
+F('sher','Sherlock Jr.',1924,'comedy','classic','A projectionist dreams he is a great detective.','প্রজেকশনিস্ট স্বপ্নে গোয়েন্দা হয়।'),
+F('safe','Safety Last!',1923,'comedy','classic','A clerk ends up climbing a skyscraper.','এক কর্মচারীকে আকাশচুম্বী ভবন বেয়ে উঠতে হয়।'),
+F('cal','The Cabinet of Dr. Caligari',1920,'thriller','classic','A strange doctor and his sleepwalker unsettle a town.','রহস্যময় ডাক্তার আর তার ঘুমন্ত মানুষ।'),
+F('dead','Night of the Living Dead',1968,'thriller','classic','Strangers are trapped in a farmhouse overnight.','কয়েকজন অচেনা মানুষ এক বাড়িতে আটকা পড়ে।'),
+F('bunny','Big Buck Bunny',2008,'comedy','open','A gentle rabbit gets back at three bullies.','শান্ত খরগোশ তিন দুষ্টুকে শিক্ষা দেয়।','https://media.w3.org/2010/05/bunny/movie.mp4'),
+F('sintel','Sintel',2010,'fantasy','open','A girl searches for her lost dragon. Sample video is the trailer.','মেয়েটি হারানো ড্রাগনকে খোঁজে। ভিডিওটি ট্রেলার।','https://media.w3.org/2010/05/sintel/trailer.mp4'),
+F('tears','Tears of Steel',2012,'scifi','open','People and robots clash in a future Amsterdam.','ভবিষ্যতের শহরে মানুষ আর রোবটের লড়াই।'),
+F('dream','Elephants Dream',2006,'fantasy','open','Two men wander through a vast, strange machine.','দুজন মানুষ এক অদ্ভুত যন্ত্রের ভেতর ঘোরে।')];
+const cfg=Object.assign({accent:'#f5b942',calm:false,speed:1,size:'medium',auto:true,resume:true},store.get('cfg',{}));
+let lang=store.get('lang','en'),tab='home',genre='all',sort='newest',slide=0,trend=[],found=[],saved=store.get('saved',{}),prog=store.get('prog',{}),rate=store.get('rate',{}),urls=[],note='';
+const t=k=>W[k][lang==='bn'?1:0];
+const all=()=>[...films,...trend,...found,...Object.values(saved),...Object.values(prog).map(p=>p.f)],by=id=>all().find(f=>f.id===id);
+const icons={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',browse:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',lib:'<path d="M6 3h12v18l-6-4-6 4z"/>',mine:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',set:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>'};
+const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,11);
+function art(f){if(f.img)return `background-image:linear-gradient(transparent 55%,#000d),url('${esc(f.img)}')`;const h=hue(f.title),k=h%3,c=a=>`hsl(${(h+45)%360} 85% 66% / ${a})`,d=`hsl(${h} 55% 10%)`;
+const shape=[`radial-gradient(circle at 68% 30%,${c(1)} 0 17%,${c(.2)} 18% 28%,transparent 29%)`,`repeating-radial-gradient(circle at 100% 0,transparent 0 22px,${c(.18)} 23px 25px)`,`linear-gradient(115deg,transparent 40%,${c(.7)} 41% 48%,transparent 49% 54%,${c(.35)} 55% 60%,transparent 61%)`][k];
+return `background-image:linear-gradient(transparent 50%,#000c),${shape},linear-gradient(165deg,hsl(${h} 55% 34%),${d})`}
+const card=f=>`<button class="card" data-open="${esc(f.id)}"><div class="poster" style="${art(f)}"><span>${esc(f.title)}</span>${prog[f.id]?`<i class="bar" style="width:${Number(prog[f.id].pct)||0}%"></i>`:''}</div><small>${esc(f.year)}${f.genre?' · '+t(f.genre):''}${rate[f.id]?' · ★ '+(Number(rate[f.id])||0):''}</small></button>`;
+const row=(h,l)=>l.length?`<section class="sec"><div class="head"><h3>${h}</h3><div class="arrows"><button class="btn" data-scroll="-1" aria-label="Previous">‹</button><button class="btn" data-scroll="1" aria-label="Next">›</button></div></div><div class="row">${l.map(card).join('')}</div></section>`:'';
+const grid=(h,l)=>l.length?`<section class="sec"><div class="head"><h3>${h}</h3></div><div class="grid">${l.map(card).join('')}</div></section>`:'';
+const chip=(a,v,cur,label)=>`<button class="btn ${v===cur?'on':''}" data-${a}="${v}">${label}</button>`;
+const opt=(name,ctrl,hint='')=>`<div class="opt"><div><b>${name}</b><div class="note">${hint}</div></div><div class="acts">${ctrl}</div></div>`;
+const sel=(k,vals)=>`<select data-cfg="${k}" aria-label="${k}">${vals.map(([v,l])=>`<option value="${v}" ${String(cfg[k])===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+const chk=k=>`<input type="checkbox" data-cfg="${k}" aria-label="${k}" ${cfg[k]?'checked':''}>`;
+const recent=()=>Object.values(prog).sort((a,b)=>b.at-a.at);
+function apply(){document.documentElement.style.setProperty('--acc',cfg.accent);document.body.classList.toggle('calm',cfg.calm)}
+function render(){
+apply();document.documentElement.lang=lang;$('#lang').textContent=lang==='en'?'বাংলা':'English';$('#q').placeholder=t('search');
+$('#nav').innerHTML='<div class="logo">Alo</div>'+Object.keys(icons).map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${t(k)}</button>`).join('');
+const q=$('#q').value.trim().toLowerCase(),a=$('#app');
+if(q){const l=[...films.filter(f=>(f.title+' '+t(f.genre)).toLowerCase().includes(q)),...found];a.innerHTML=grid(t('search'),l)||`<p class="empty">${t('none')}</p>`;return}
+if(tab==='home'){const picks=['metro','sintel','nos','bunny'].map(by),h=picks[slide%4];
+a.innerHTML=`<section class="hero"><div class="art" style="${art(h)}"></div><div class="dots">${picks.map((_,i)=>`<button data-slide="${i}" class="${i===slide%4?'on':''}" aria-label="Slide ${i+1}"></button>`).join('')}</div><div><h2>${esc(h.title)}</h2><p>${h[lang]}</p><div class="acts"><button class="btn pri" data-play="${h.id}">▶ ${t('play')}</button><button class="btn" data-open="${h.id}">${t('info')}</button><button class="btn" data-rand>${t('surprise')}</button></div></div></section>`
++row(t('cont'),recent().filter(p=>p.pct<95).map(p=>p.f))+row(t('trend'),trend)+row(t('classic'),films.filter(f=>f.kind==='classic'))+row(t('open'),films.filter(f=>f.kind==='open'))+row(t('top'),Object.keys(rate).filter(i=>rate[i]>=4).map(by).filter(Boolean));return}
+if(tab==='browse'){const l=films.filter(f=>genre==='all'||f.genre===genre).sort((x,y)=>sort==='az'?x.title.localeCompare(y.title):sort==='oldest'?x.year-y.year:y.year-x.year);
+a.innerHTML=`<h2>${t('browse')}</h2><div class="filters">${['all','comedy','thriller','scifi','fantasy'].map(g=>chip('genre',g,genre,t(g))).join('')}<select id="sort" aria-label="Sort">${['newest','oldest','az'].map(s=>`<option value="${s}" ${s===sort?'selected':''}>${t(s)}</option>`).join('')}</select></div><div class="grid">${l.map(card).join('')}</div>`;return}
+if(tab==='lib'){a.innerHTML=`<h2>${t('lib')}</h2>`+((grid(t('watch'),Object.values(saved))+grid(t('history'),recent().map(p=>p.f)))||`<p class="empty sec">${t('empty')}</p>`);return}
+if(tab==='mine'){a.innerHTML=`<h2>${t('mine')}</h2><div class="empty sec"><p>${t('own')}</p><br><button class="btn pri" data-own>${t('choose')}</button></div>`;return}
+a.innerHTML=`<div class="set"><h2>${t('set')}</h2>
+<div class="group"><h3>${t('gen')}</h3>${opt(t('language'),chip('lang','en',lang,'English')+chip('lang','bn',lang,'বাংলা'))}</div>
+<div class="group"><h3>${t('look')}</h3>${opt(t('accent'),['#f5b942','#4cc9f0','#ff6b7a','#63d99a','#b69cff'].map(c=>`<button class="sw ${c===cfg.accent?'on':''}" style="background:${c}" data-accent="${c}" aria-label="${c}"></button>`).join(''))}${opt(t('calm'),chk('calm'))}</div>
+<div class="group"><h3>${t('player')}</h3>${opt(t('speed'),sel('speed',[.5,.75,1,1.25,1.5,2].map(s=>[s,s+'×'])))}${opt(t('size'),sel('size',['small','medium','large'].map(s=>[s,t(s)])))}${opt(t('auto'),chk('auto'))}${opt(t('resume'),chk('resume'))}</div>
+<div class="group"><h3>${t('data')}</h3>${opt(t('tmdb'),`<input id="key" type="password" autocomplete="off" aria-label="TMDB key" value="${esc(store.get('key',''))}"><button class="btn pri" data-key>${t('connect')}</button>`,t('tmdbh'))}${opt(t('backup'),`<button class="btn" data-export>${t('export')}</button><button class="btn" data-copy>${t('copy')}</button><button class="btn" data-import>${t('import')}</button>`,t('backuph'))}<textarea id="bk" aria-label="${t('backup')}"></textarea>${opt(t('clear'),`<button class="btn" data-clear>${t('clear')}</button>`)}</div>
+<p class="note" role="status" style="margin-top:12px">${note?t(note):''}</p></div>`}
+const dlg=$('#dlg');
+function toast(k){$('#toast').innerHTML=`<span class="btn pri">${t(k)}</span>`;setTimeout(()=>$('#toast').innerHTML='',1800)}
+function record(){const v=$('#v'),f=v&&by(v.dataset.id);if(!f||!v.duration||!v.currentTime)return;prog[f.id]={f,time:v.currentTime,pct:v.currentTime/v.duration*100,at:Date.now()};store.set('prog',prog)}
+function cleanup(){record();$('#v')?.pause();urls.forEach(URL.revokeObjectURL);urls=[]}
+dlg.addEventListener('close',()=>{if(dlg.open)return;cleanup();dlg.innerHTML='';render()});
+function show(){dlg.open||dlg.showModal();dlg.scrollTop=0}
+function detail(f){cleanup();const like=films.filter(x=>x.genre===f.genre&&x.id!==f.id).slice(0,6);
+dlg.innerHTML=`<div class="det"><div class="poster" style="${art(f)}"><span>${esc(f.title)}</span></div><div><h2>${esc(f.title)}</h2><p class="note">${esc(f.year)}${f.genre?' · '+t(f.genre):''}</p><p>${esc(f[lang]||f.en)}</p><div class="stars" aria-label="${t('rate')}">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" data-id="${esc(f.id)}" class="${n<=rate[f.id]?'on':''}" aria-label="${n} stars">★</button>`).join('')}</div><div class="acts"><button class="btn pri" data-play="${esc(f.id)}">▶ ${t('play')}</button><button class="btn" data-save="${esc(f.id)}">${saved[f.id]?t('saved'):t('save')}</button><button class="btn" data-close>${t('close')}</button></div></div></div>${row(t('similar'),like)}`;show()}
+function player(f){cleanup();
+dlg.innerHTML=`<div class="head"><h3>${esc(f?f.title:t('mine'))}</h3><button class="btn" data-close>${t('close')}</button></div><video id="v" controls playsinline data-id="${esc(f?.id||'')}"></video><p class="note" id="msg" role="status">${f&&!f.src?t('nosrc'):''}</p>
+<div class="acts"><button class="btn" data-seek="-10">« 10s</button><button class="btn" data-seek="10">10s »</button><select id="spd" aria-label="${t('speed')}">${[.5,.75,1,1.25,1.5,2].map(s=>`<option value="${s}" ${s==cfg.speed?'selected':''}>${s}×</option>`).join('')}</select><button class="btn" data-full>${t('full')}</button></div>
+<div class="field"><label>${t('file')} <input id="vf" type="file" accept="video/*"></label><label>${t('sub')} <input id="sf" type="file" accept=".srt,.vtt"></label><label>${t('delay')} <input id="dl" type="number" step="0.5" value="0" style="width:90px"></label></div>
+<div class="field"><input id="u" type="url" aria-label="${t('link')}" placeholder="${t('link')}"><button class="btn" data-load>${t('load')}</button></div><p class="note" style="margin-top:10px">${t('keys')}</p><style>video::cue{font-size:${{small:'80%',medium:'100%',large:'140%'}[cfg.size]||'100%'}}</style>`;show();
+const v=$('#v');let sub='',last=0;
+v.onerror=()=>$('#msg').textContent=t('err');
+v.onloadedmetadata=()=>{$('#msg').textContent='';v.playbackRate=+$('#spd').value;const p=prog[v.dataset.id];if(cfg.resume&&p&&p.pct<95)v.currentTime=p.time;if(cfg.auto)v.play().catch(()=>{})};
+v.ontimeupdate=()=>{if(Date.now()-last>3000){last=Date.now();record()}};
+const track=()=>{v.querySelectorAll('track').forEach(x=>x.remove());if(!sub)return;const d=+$('#dl').value||0,p=(n,w=2)=>String(n).padStart(w,'0');
+const out='WEBVTT\n\n'+sub.replace(/\r/g,'').replace(/^\uFEFF?WEBVTT.*\n+/,'').replace(/(?:(\d+):)?(\d\d):(\d\d)[,.](\d{3})/g,(m,h,mi,s,ms)=>{const z=Math.round(Math.max(0,(+h||0)*3600+ +mi*60+ +s+ms/1000+d)*1000);return `${p(Math.floor(z/36e5))}:${p(Math.floor(z/6e4)%60)}:${p(Math.floor(z/1e3)%60)}.${p(z%1000,3)}`});
+const u=URL.createObjectURL(new Blob([out],{type:'text/vtt'}));urls.push(u);const tr=document.createElement('track');tr.kind='subtitles';tr.default=true;tr.src=u;v.append(tr);tr.track.mode='showing'};
+$('#vf').onchange=e=>{const x=e.target.files[0];if(!x)return;const u=URL.createObjectURL(x);urls.push(u);v.src=u;track()};
+$('#sf').onchange=async e=>{const x=e.target.files[0];if(x){sub=await x.text();track()}};
+$('#dl').onchange=track;$('#spd').onchange=e=>v.playbackRate=+e.target.value;
+if(f?.src)v.src=f.src}
+async function tmdb(path,extra=''){const k=store.get('key','');if(!k)return[];const r=await fetch(`https://api.themoviedb.org/3/${path}?api_key=${encodeURIComponent(k)}${extra}`);if(!r.ok)throw 0;
+return (await r.json()).results.filter(m=>m.media_type!=='person').map(m=>({id:(m.title?'t':'v')+m.id,title:m.title||m.name||'',year:(m.release_date||m.first_air_date||'').slice(0,4),score:m.vote_average,en:m.overview,bn:m.overview,img:m.poster_path?'https://image.tmdb.org/t/p/w500'+m.poster_path:''}))}
+async function loadTrend(manual){try{trend=await tmdb('trending/movie/week');note=manual?'done':''}catch{note='fail'}render()}
+const full=()=>{const v=$('#v');try{(v.requestFullscreen?.()||v.webkitEnterFullscreen?.())?.catch?.(()=>{})}catch{}};
+let armed=0;
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id==='lang'||d.lang){lang=d.lang||(lang==='en'?'bn':'en');store.set('lang',lang);render()}
+else if(d.tab){tab=d.tab;note='';$('#q').value='';render();scrollTo(0,0)}
+else if(d.genre){genre=d.genre;render()}
+else if(d.slide){slide=+d.slide;render()}
+else if(d.scroll)b.closest('section').querySelector('.row').scrollBy({left:d.scroll*340,behavior:cfg.calm?'auto':'smooth'})
+else if(d.open)detail(by(d.open))
+else if('rand'in d)detail(films[Math.random()*films.length|0])
+else if(d.play)player(by(d.play))
+else if('own'in d)player(null)
+else if(d.rate){rate[d.id]=+d.rate;store.set('rate',rate);detail(by(d.id))}
+else if(d.save){const f=by(d.save);saved[f.id]?delete saved[f.id]:saved[f.id]=f;store.set('saved',saved);detail(f)}
+else if(d.seek)$('#v').currentTime+=+d.seek
+else if('full'in d)full()
+else if('load'in d){const u=$('#u').value.trim();if(/^https?:\/\//i.test(u)){$('#v').dataset.id='';$('#v').src=u}else $('#msg').textContent=t('err')}
+else if('close'in d)dlg.close()
+else if(d.accent){cfg.accent=d.accent;store.set('cfg',cfg);render()}
+else if('key'in d){store.set('key',$('#key').value.trim());loadTrend(true)}
+else if('export'in d)$('#bk').value=JSON.stringify({saved,prog,rate,cfg})
+else if('copy'in d){try{await navigator.clipboard.writeText($('#bk').value||JSON.stringify({saved,prog,rate,cfg}));toast('done')}catch{$('#bk').select()}}
+else if('import'in d){try{const x=JSON.parse($('#bk').value);if(!x.saved||!x.prog)throw 0;for(const k of['saved','prog','rate','cfg'])if(x[k])store.set(k,x[k]);saved=x.saved;prog=x.prog;rate=x.rate||{};Object.assign(cfg,x.cfg);render();toast('done')}catch{toast('bad')}}
+else if('clear'in d){if(Date.now()-armed>4000){armed=Date.now();b.textContent=t('sure');return}['saved','prog','rate','key'].forEach(store.del);saved={};prog={};rate={};trend=[];render();toast('done')}});
+document.addEventListener('change',e=>{const k=e.target.dataset?.cfg;if(k){cfg[k]=e.target.type==='checkbox'?e.target.checked:k==='speed'?+e.target.value:e.target.value;store.set('cfg',cfg);apply()}else if(e.target.id==='sort'){sort=e.target.value;render()}});
+document.addEventListener('keydown',e=>{const v=$('#v');if(!v||/INPUT|SELECT|BUTTON|VIDEO|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+if(k===' '){e.preventDefault();v.paused?v.play().catch(()=>{}):v.pause()}else if(k==='arrowleft')v.currentTime-=10;else if(k==='arrowright')v.currentTime+=10;else if(k==='f')full();else if(k==='m')v.muted=!v.muted});
+let timer;$('#q').addEventListener('input',()=>{clearTimeout(timer);found=[];render();timer=setTimeout(async()=>{const q=$('#q').value.trim();if(!q)return;try{const r=await tmdb('search/multi','&query='+encodeURIComponent(q));if(q===$('#q').value.trim()){found=r;render()}}catch{}},400)});
+render();loadTrend();
+</script>
+<script src="config.js"></script>
+<script src="extra.js"></script>
+</body>
+</html>
