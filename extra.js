@@ -1,7 +1,8 @@
 // Profiles, TMDB details and episodes, cloud sync, watch party, TV remote, install.
 Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch party','ওয়াচ পার্টি'],partyh:['Everyone enters the same code and opens their own copy of the video.','সবাই একই কোড দেবে আর নিজের ভিডিও খুলবে।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
+Object.assign(W,{acct:['Account','অ্যাকাউন্ট'],acch:['Optional. Sign in only to keep your list on all your devices.','ঐচ্ছিক। সব ডিভাইসে লিস্ট রাখতে চাইলে সাইন ইন করো।'],adv:['Advanced','অ্যাডভান্সড']});
 const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
-let sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
+let advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
 const profiles=()=>store.get('profiles',[]),pid=()=>store.get('profile','');
 function reloadData(){saved=store.get('saved',{});prog=store.get('prog',{});rate=store.get('rate',{});render()}
 
@@ -9,25 +10,28 @@ const baseRender=render;
 render=function(){baseRender();if(tab!=='set'||$('#q').value.trim())return;
 const p=[{id:'',name:t('main')},...profiles()];
 const cloud=!on?`<span class="note">${t('off')}</span>`:user?`<span>${esc(user.email)}</span><button class="btn" data-x="out">${t('signout')}</button>`:`<input id="em" type="email" aria-label="${t('email')}" placeholder="${t('email')}"><input id="pw" type="password" aria-label="${t('pass')}" placeholder="${t('pass')}"><button class="btn pri" data-x="in">${t('signin')}</button><button class="btn" data-x="up">${t('signup')}</button>`;
-$('.set').insertAdjacentHTML('beforeend',`<div class="group"><h3>${t('prof')}</h3>${opt(t('prof'),p.map(x=>`<button class="btn ${x.id===pid()?'on':''}" data-x="prof" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join(''))}${opt(t('add'),`<input id="pn" maxlength="20" aria-label="${t('name')}" placeholder="${t('name')}"><button class="btn" data-x="add">${t('add')}</button>`)}${opt(t('cloud'),cloud)}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`)};
+const set=$('.set'),groups=[...set.querySelectorAll('.group')],data=groups[groups.length-1],msg=set.querySelector('[role=status]');
+set.querySelector('h2').insertAdjacentHTML('afterend',`<div class="group"><h3>${t('acct')}</h3>${opt(t('cloud'),cloud,user?'':t('acch'))}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`);
+set.insertAdjacentHTML('beforeend',`<details id="adv" ${advOpen?'open':''}><summary>${t('adv')}</summary><div class="group"><h3>${t('prof')}</h3>${opt(t('prof'),p.map(x=>`<button class="btn ${x.id===pid()?'on':''}" data-x="prof" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join(''))}${opt(t('add'),`<input id="pn" maxlength="20" aria-label="${t('name')}" placeholder="${t('name')}"><button class="btn" data-x="add">${t('add')}</button>`)}</div></details>`);
+$('#adv').append(data,msg);$('#adv').ontoggle=e=>advOpen=e.target.open};
 
 const baseDetail=detail;
-detail=async function(f){baseDetail(f);const m=/^([tv])(\d+)$/.exec(f.id),k=store.get('key','');if(!m||!k)return;
+detail=async function(f){baseDetail(f);const m=/^([tv])(\d+)$/.exec(f.id);if(!m)return;
 const type=m[1]==='t'?'movie':'tv';
-try{const r=await fetch(`https://api.themoviedb.org/3/${type}/${m[2]}?api_key=${encodeURIComponent(k)}&append_to_response=credits,videos`);if(!r.ok)return;const j=await r.json();
+try{const r=await api(`${type}/${m[2]}`,{append_to_response:'credits,videos'});if(!r?.ok)return;const j=await r.json();
 const box=dlg.querySelector(`[data-save="${f.id}"]`)?.closest('.det>div');if(!box)return;
 const v=(j.videos?.results||[]).find(x=>x.site==='YouTube'&&x.type==='Trailer');
 box.insertAdjacentHTML('beforeend',`<p class="note">${t('score')}: ${(+j.vote_average||0).toFixed(1)}</p><p><b>${t('cast')}:</b> ${esc((j.credits?.cast||[]).slice(0,6).map(c=>c.name).join(', '))}</p>${v?`<p><a class="btn" style="display:inline-block;color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.key)}">${t('trailer')}</a></p>`:''}${type==='tv'?`<h3>${t('seasons')}</h3><div class="filters">${(j.seasons||[]).filter(s=>s.season_number>0).map(s=>`<button class="btn" data-x="season" data-v="${s.season_number}" data-f="${f.id}">${s.season_number}</button>`).join('')}</div><div id="eps"></div>`:''}`)}catch{}};
 
-async function season(fid,n){const f=by(fid),k=store.get('key','');try{const r=await fetch(`https://api.themoviedb.org/3/tv/${fid.slice(1)}/season/${n}?api_key=${encodeURIComponent(k)}`);if(!r.ok)return;const j=await r.json();
+async function season(fid,n){const f=by(fid);try{const r=await api(`tv/${fid.slice(1)}/season/${n}`);if(!r?.ok)return;const j=await r.json();
 $('#eps').innerHTML=(j.episodes||[]).map(e=>{const id=`${fid}s${n}e${e.episode_number}`;const item={...f,id,title:`${f.title} S${n}E${e.episode_number}`,en:e.overview,bn:e.overview};if(!by(id))found.push(item);return `<div class="opt"><div>${e.episode_number}. ${esc(e.name)}</div><button class="btn" data-play="${id}">▶</button></div>`}).join('')}catch{}}
 
 const basePlayer=player;
-player=function(f){basePlayer(f);const v=$('#v');
-v.insertAdjacentHTML('afterend',on?`<div class="field"><b>${t('party')}</b><input id="rm" maxlength="12" aria-label="${t('room')}" placeholder="${t('room')}" style="width:130px"><button class="btn" data-x="join">${t('join')}</button><span class="note">${t('partyh')}</span></div>`:'');
+player=function(f,file){basePlayer(f,file);const v=$('#v');
+$('#more').insertAdjacentHTML('beforeend',on?`<div class="field"><b>${t('party')}</b><input id="rm" maxlength="12" aria-label="${t('room')}" placeholder="${t('room')}" style="width:130px"><button class="btn" data-x="join">${t('join')}</button><span class="note">${t('partyh')}</span></div>`:'');
 for(const ev of['play','pause','seeked'])v.addEventListener(ev,()=>{if(room&&Date.now()>quiet)room.send({type:'broadcast',event:'s',payload:{time:v.currentTime,paused:v.paused}})})};
 function join(code){if(!code||!sb)return;leave();room=sb.channel('party-'+code.toUpperCase());
-room.on('broadcast',{event:'s'},({payload:p})=>{const v=$('#v');if(!v)return;quiet=Date.now()+800;if(Math.abs(v.currentTime-p.time)>1)v.currentTime=p.time;p.paused?v.pause():v.play().catch(()=>{})}).subscribe(s=>{if(s==='SUBSCRIBED')toast('joined')})}
+room.on('broadcast',{event:'s'},({payload:p})=>{const v=$('#v');if(!v)return;quiet=Date.now()+800;if(Math.abs(v.currentTime-p.time)>1)v.currentTime=p.time;p.paused?v.pause():v.play().catch(()=>{})}).subscribe(s=>{if(s==='SUBSCRIBED'&&$('#msg'))$('#msg').textContent=t('joined')})}
 function leave(){if(room){sb.removeChannel(room);room=null}}
 dlg.addEventListener('close',leave);
 

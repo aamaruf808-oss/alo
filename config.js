@@ -1,2 +1,2 @@
 // Supabase project URL and publishable key. Safe to be public: row level security protects data.
-window.ALO_CONFIG={url:'https://ckfptgtfhyzrayrmvwcx.supabase.co',key:'sb_publishable_joQCI2Cg2nk-sWK7a_jdPg_TqYE1mH7'};
+window.ALO_CONFIG={url:'https://ckfptgtfhyzrayrmvwcx.supabase.co',key:'sb_publishable_joQCI2Cg2nk-sWK7a_jdPg_TqYE1mH7',anon:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrZnB0Z3RmaHl6cmF5cm12d2N4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzOTg5ODgsImV4cCI6MjExMzk3NDk4OH0.DujDz5WWbxPMhNYFTQxWf0JWf7nQDGPvnIgoQ15ykhI'};
