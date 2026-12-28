@@ -11,4 +11,10 @@ Serve this folder over HTTPS (GitHub Pages: Settings > Pages > Deploy from branc
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
+## Privacy and security
+- Each account can read and write only its own row (row level security).
+- The TMDB key stays on the server.
+- Settings > Delete account removes the account and its cloud copy (`supabase/functions/delete-account`).
+- The app works without an account.
+
 License: MIT

@@ -1,8 +1,9 @@
 // Profiles, TMDB details and episodes, cloud sync, watch party, TV remote, install.
 Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch together','একসাথে দেখো'],copied:['Invite link copied. Send it to your friend.','ইনভাইট লিংক কপি হয়েছে। বন্ধুকে পাঠাও।'],send:['Send this link to your friend:','এই লিংক বন্ধুকে পাঠাও:'],tapplay:['Press play to start','শুরু করতে প্লে চাপো'],partyh:['Friend opens your link. For your own video, both choose the same file.','বন্ধু তোমার লিংক খুলবে। নিজের ভিডিও হলে দুজনই একই ফাইল বেছে নাও।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
 Object.assign(W,{acct:['Account','অ্যাকাউন্ট'],acch:['Optional. Sign in only to keep your list on all your devices.','ঐচ্ছিক। সব ডিভাইসে লিস্ট রাখতে চাইলে সাইন ইন করো।'],adv:['Advanced','অ্যাডভান্সড']});
+Object.assign(W,{del:['Delete account','অ্যাকাউন্ট মুছো'],delh:['Removes your account and cloud copy for good. Lists on this device stay.','অ্যাকাউন্ট আর ক্লাউডের কপি চিরতরে মুছে যাবে। এই ডিভাইসের লিস্ট থাকবে।'],delsure:['Tap again to delete forever','চিরতরে মুছতে আবার চাপো'],delfail:['Could not delete. Try again.','মোছা গেল না। আবার চেষ্টা করো।']});
 const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
-let code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
+let delArmed=0,code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
 const profiles=()=>store.get('profiles',[]),pid=()=>store.get('profile','');
 function reloadData(){saved=store.get('saved',{});prog=store.get('prog',{});rate=store.get('rate',{});render()}
 
@@ -11,7 +12,7 @@ render=function(){baseRender();if(tab!=='set'||$('#q').value.trim())return;
 const p=[{id:'',name:t('main')},...profiles()];
 const cloud=!on?`<span class="note">${t('off')}</span>`:user?`<span>${esc(user.email)}</span><button class="btn" data-x="out">${t('signout')}</button>`:`<input id="em" type="email" aria-label="${t('email')}" placeholder="${t('email')}"><input id="pw" type="password" aria-label="${t('pass')}" placeholder="${t('pass')}"><button class="btn pri" data-x="in">${t('signin')}</button><button class="btn" data-x="up">${t('signup')}</button>`;
 const set=$('.set'),groups=[...set.querySelectorAll('.group')],data=groups[groups.length-1],msg=set.querySelector('[role=status]');
-set.querySelector('h2').insertAdjacentHTML('afterend',`<div class="group"><h3>${t('acct')}</h3>${opt(t('cloud'),cloud,user?'':t('acch'))}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`);
+set.querySelector('h2').insertAdjacentHTML('afterend',`<div class="group"><h3>${t('acct')}</h3>${opt(t('cloud'),cloud,user?'':t('acch'))}${user?opt(t('del'),`<button class="btn" data-x="del">${t('del')}</button>`,t('delh')):''}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`);
 set.insertAdjacentHTML('beforeend',`<details id="adv" ${advOpen?'open':''}><summary>${t('adv')}</summary><div class="group"><h3>${t('prof')}</h3>${opt(t('prof'),p.map(x=>`<button class="btn ${x.id===pid()?'on':''}" data-x="prof" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join(''))}${opt(t('add'),`<input id="pn" maxlength="20" aria-label="${t('name')}" placeholder="${t('name')}"><button class="btn" data-x="add">${t('add')}</button>`)}</div></details>`);
 $('#adv').append(data,msg);$('#adv').ontoggle=e=>advOpen=e.target.open};
 
@@ -67,7 +68,11 @@ else if(x==='trailer'){const k=encodeURIComponent(v);b.parentElement.innerHTML=`
 else if(x==='party')invite()
 else if(x==='install'){installEv?.prompt();installEv=null;render()}
 else if((x==='in'||x==='up')&&sb){const c={email:$('#em').value.trim(),password:$('#pw').value};const r=x==='in'?await sb.auth.signInWithPassword(c):await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error){$('#toast').innerHTML=`<span class="btn pri">${esc(r.error.message)}</span>`;setTimeout(()=>$('#toast').innerHTML='',3500)}else if(x==='up'&&!r.data.session)toast('check')}
-else if(x==='out'&&sb){await sb.auth.signOut();render()}});
+else if(x==='out'&&sb){await sb.auth.signOut();render()}
+else if(x==='del'&&sb){if(Date.now()-delArmed>5000){delArmed=Date.now();b.textContent=t('delsure');return}
+b.disabled=true;ready=false;clearTimeout(pushT);const{error}=await sb.functions.invoke('delete-account',{method:'POST'});
+if(error){ready=true;b.disabled=false;toast('delfail');return}
+await sb.auth.signOut({scope:'local'});user=null;store.del('owner');store.del('stamp');render();toast('done')}});
 
 // TV remote: arrows move focus to the nearest control
 document.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||/INPUT|SELECT|TEXTAREA|VIDEO/.test(e.target.tagName)||($('#v')&&d[0]))return;
