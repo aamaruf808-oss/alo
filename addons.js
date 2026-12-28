@@ -20,7 +20,7 @@ let html;try{const r=await api(`${m[1]==='t'?'movie':'tv'}/${m[2]}/watch/provide
 html=[['flatrate','w_sub'],['free','w_free'],['ads','w_ads'],['rent','w_rent'],['buy','w_buy']].filter(([k])=>d[k]?.length).map(([k,l])=>`<br><b>${t(l)}:</b> ${esc(d[k].map(p=>p.provider_name).join(', '))}`).join('');
 html=html?html+(/^https:\/\/www\.themoviedb\.org\//.test(d.link)?`<br><a style="color:var(--acc)" target="_blank" rel="noopener" href="${esc(d.link)}">${t('w_open')}</a>`:''):'<br>'+t('w_none')}catch{html='<br>'+t('w_fail')}
 const box=dlg.querySelector(`[data-save="${f.id}"]`)?.closest('.det>div');if(!box||box.querySelector('.wtw'))return;
-box.insertAdjacentHTML('beforeend',`<p class="wtw"><b>${t('wtw')} (${cc})</b>${html}<br><span class="note">${t('w_by')}</span></p>`)}
+box.insertAdjacentHTML('beforeend',`<p class="wtw"><b>${t('wtw')} (${esc(cc)})</b>${html}<br><span class="note">${t('w_by')}</span></p>`)}
 const det=detail;
 detail=async function(f){await det(f);await whereToWatch(f)};
 Object.assign(W,{details:['Details','বিস্তারিত'],official:['Official','অফিসিয়াল'],version:['Version','ভার্সন'],perms:['Can access','যা ব্যবহার করে'],
@@ -40,8 +40,8 @@ const list=Object.keys(MANIFEST);
 let html=`<div class="set"><h2>${t('addons')}</h2><p class="note">${t('addh')}</p><div class="group">${list.map(id=>opt(t(id),`<button class="btn" data-info="${id}" aria-expanded="${info===id}">${t('details')}</button><button class="btn ${has(id)?'':'pri'}" data-ad="${id}">${has(id)?t('remove'):t('install_')}</button>`,t(id+'h'))+(info===id?manifestHtml(id):'')).join('')}</div>`;
 if(has('th'))html+=`<div class="group"><h3>${t('th')}</h3>${opt(t('th'),Object.keys(THEMES).map(n=>chip('theme',n,cfg.theme||'midnight',t(n))).join(''))}</div>`;
 if(has('subm'))html+=`<div class="group"><h3>${t('subm')}</h3>${opt(t('color'),['white','yellow','cyan'].map(c=>chip('cue',c,cfg.cue||'white',t(c))).join(''))}${opt(t('bg'),`<input type="checkbox" data-cfg="cuebg" aria-label="${t('bg')}" ${cfg.cuebg!==false?'checked':''}>`)}</div>`;
-html+='</div>';
 if(has('wtw'))html+=`<div class="group"><h3>${t('wtw')}</h3>${opt(t('country'),['BD','IN','US','GB'].map(c=>chip('cc',c,cfg.cc||'BD',c)).join(''),t('wtwnote'))}</div>`;
+html+='</div>';
 if(has('stat'))html+=`<section class="sec"><h3>${t('stat')}</h3><div class="tiles">${stats()}</div></section>`;
 if(has('cal'))html+=`<section class="sec"><h3>${t('cal')}</h3>${calendarHtml()}</section>`;
 $('#app').innerHTML=html};
@@ -53,8 +53,8 @@ else if(th)cfg.theme=th;else if(cc)cfg.cc=cc;else if(cue)cfg.cue=cue;else return
 const inner=player;
 player=function(f,file){inner(f,file);if(!has('subm'))return;
 dlg.insertAdjacentHTML('beforeend',`<style>video::cue{color:${{yellow:'#ffe14d',cyan:'#6ee7ff'}[cfg.cue]||'#fff'};background:${cfg.cuebg===false?'transparent':'#000b'}}</style>`);
-const sf=$('#sf'),key='alo.sub.'+(f?.id||file?.name||'');
+const sf=$('#sf'),subId=f?.id||file?.name||'';if(!subId)return;const key='alo.sub.'+subId;
 sf.addEventListener('change',async()=>{const x=sf.files[0];if(!x||x.size>500000)return;const text=await x.text();try{localStorage.setItem(key,text)}catch{}});
 let text=null;try{text=localStorage.getItem(key)}catch{}
-if(text&&(f||file))Promise.resolve(sf.onchange({target:{files:[{text:async()=>text}]}})).then(()=>{if($('#msg'))$('#msg').textContent=t('used')})};
+if(text)Promise.resolve(sf.onchange({target:{files:[{text:async()=>text}]}})).then(()=>{if($('#msg'))$('#msg').textContent=t('used')})};
 render();

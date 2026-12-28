@@ -63,5 +63,3 @@ dialog{border:0;border-radius:26px}
 .banner+.det{position:relative}
 @media(max-width:560px){dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:28px 28px 0 0;max-height:92%}.det .poster{margin:auto}.det>div{text-align:center}.det .acts,.det .stars{justify-content:center}}
 #toast{bottom:104px!important}
-
-#toast{bottom:104px!important}

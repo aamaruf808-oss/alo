@@ -36,6 +36,7 @@ aside{position:fixed;inset:0 auto 0 0;width:220px;background:var(--panel);border
 #splash{position:fixed;inset:0;z-index:20;background:#0a0a16 url(logo-full.jpg) center/min(80vw,420px) no-repeat;pointer-events:none;animation:bye .4s .9s forwards}
 @keyframes bye{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
+body.calm #splash{display:none}
 aside button{display:flex;gap:12px;align-items:center;background:none;border:1px solid transparent;border-radius:12px;padding:11px 12px;color:var(--mute);font-weight:700;text-align:left}
 aside button.on{background:var(--hi)}
 aside svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -106,7 +107,7 @@ dialog video:not([src]){display:none}
 </style>
 <link rel="stylesheet" href="skin.css">
 <dialog id="dlg"></dialog>
-<div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9"></div>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9;max-width:calc(100% - 32px);text-align:center"></div>
 <script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -153,7 +154,7 @@ const recent=()=>Object.values(prog).sort((a,b)=>b.at-a.at);
 const onAcc=()=>cfg.accent==='#8b35ff'?'#fff':'#171000';
 function apply(){document.documentElement.style.setProperty('--acc',cfg.accent);document.documentElement.style.setProperty('--on',onAcc());document.body.classList.toggle('calm',cfg.calm)}
 function render(){
-apply();document.documentElement.lang=lang;$('#lang').textContent=lang==='en'?'বাংলা':'English';$('#q').placeholder=t('search');
+apply();document.documentElement.lang=lang;$('#lang').textContent=lang==='en'?'বাংলা':'English';$('#q').placeholder=t('search');$('#q').setAttribute('aria-label',t('search'));
 $('#nav').innerHTML='<div class="logo"><img src="logo-mark.png" alt="">NOCTRA</div>'+Object.keys(icons).filter(k=>k!=='mine').map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${t(k)}</button>`).join('');
 const q=$('#q').value.trim().toLowerCase(),a=$('#app');
 if(q){const l=[...films.filter(f=>(f.title+' '+t(f.genre)).toLowerCase().includes(q)),...found];a.innerHTML=grid(t('search'),l)||`<p class="empty">${t('none')}</p>`;return}
@@ -168,7 +169,7 @@ a.innerHTML=`<div class="set"><h2>${t('set')}</h2>
 <div class="group"><h3>${t('gen')}</h3>${opt(t('language'),chip('lang','en',lang,'English')+chip('lang','bn',lang,'বাংলা'))}</div>
 <div class="group"><h3>${t('look')}</h3>${opt(t('accent'),['#8b35ff','#f5b942','#4cc9f0','#ff6b7a','#63d99a','#b69cff'].map(c=>`<button class="sw ${c===cfg.accent?'on':''}" style="background:${c}" data-accent="${c}" aria-label="${c}"></button>`).join(''))}${opt(t('calm'),chk('calm'))}</div>
 <div class="group"><h3>${t('player')}</h3>${opt(t('speed'),sel('speed',[.5,.75,1,1.25,1.5,2].map(s=>[s,s+'×'])))}${opt(t('size'),sel('size',['small','medium','large'].map(s=>[s,t(s)])))}${opt(t('auto'),chk('auto'))}${opt(t('resume'),chk('resume'))}</div>
-<div class="group"><h3>${t('data')}</h3>${opt(t('backup'),`<button class="btn" data-export>${t('export')}</button><button class="btn" data-copy>${t('copy')}</button><button class="btn" data-import>${t('import')}</button>`,t('backuph'))}<textarea id="bk" aria-label="${t('backup')}"></textarea>${opt(t('clear'),`<button class="btn" data-clear>${t('clear')}</button>`,t('clearh'))}</div>
+<div class="group" id="set-data"><h3>${t('data')}</h3>${opt(t('backup'),`<button class="btn" data-export>${t('export')}</button><button class="btn" data-copy>${t('copy')}</button><button class="btn" data-import>${t('import')}</button>`,t('backuph'))}<textarea id="bk" aria-label="${t('backup')}"></textarea>${opt(t('clear'),`<button class="btn" data-clear>${t('clear')}</button>`,t('clearh'))}</div>
 <div class="group"><h3>${t('about')}</h3>${opt('TMDB',`<a class="btn" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="https://www.themoviedb.org">themoviedb.org</a>`,t('tmdbby')+'<br>This product uses the TMDB API but is not endorsed or certified by TMDB.')}${opt(t('privacy'),'',t('priv'))}</div>
 <p class="note" role="status" style="margin-top:12px">${note?t(note):''}</p></div>`}
 Object.assign(W,{open_:['Open a video from this device','এই ডিভাইস থেকে ভিডিও খোলো'],choosev:['Choose video','ভিডিও বেছে নাও'],addsub:['Add subtitles','সাবটাইটেল যোগ করো'],findsub:['Find subtitles online','অনলাইনে সাবটাইটেল খোঁজো'],subh:['Download the .srt file for your movie, then tap Add subtitles. Personal videos have none online.','মুভির .srt ফাইল ডাউনলোড করে সাবটাইটেল যোগ করো চাপো। নিজের তোলা ভিডিওর সাবটাইটেল অনলাইনে থাকে না।'],freec:['Find a free copy on Internet Archive','Internet Archive-এ ফ্রি কপি খোঁজো'],more:['More options','আরও অপশন'],free:['Watch free now','এখনই ফ্রি দেখো'],subok:['Subtitles added','সাবটাইটেল যোগ হয়েছে']});

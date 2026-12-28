@@ -14,10 +14,10 @@ const baseRender=render;
 render=function(){baseRender();if(tab!=='set'||$('#q').value.trim())return;
 const p=[{id:'',name:t('main')},...profiles()];
 const cloud=!on?`<span class="note">${t('off')}</span>`:user?`<span>${esc(user.email)}</span><button class="btn" data-x="out">${t('signout')}</button>`:`<input id="em" type="email" aria-label="${t('email')}" placeholder="${t('email')}"><input id="pw" type="password" aria-label="${t('pass')}" placeholder="${t('pass')}"><button class="btn pri" data-x="in">${t('signin')}</button><button class="btn" data-x="up">${t('signup')}</button><button class="btn" data-x="forgot">${t('forgot')}</button>`;
-const set=$('.set'),groups=[...set.querySelectorAll('.group')],data=groups[groups.length-1],msg=set.querySelector('[role=status]');
+const set=$('.set'),data=set.querySelector('#set-data');
 set.querySelector('h2').insertAdjacentHTML('afterend',`<div class="group"><h3>${t('acct')}</h3>${opt(t('cloud'),cloud,user?'':t('acch'))}${user?opt(t('del'),`<button class="btn" data-x="del">${t('del')}</button>`,t('delh')):''}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`);
 set.insertAdjacentHTML('beforeend',`<details id="adv" ${advOpen?'open':''}><summary>${t('adv')}</summary><div class="group"><h3>${t('prof')}</h3>${opt(t('prof'),p.map(x=>`<button class="btn ${x.id===pid()?'on':''}" data-x="prof" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join(''))}${opt(t('add'),`<input id="pn" maxlength="20" aria-label="${t('name')}" placeholder="${t('name')}"><button class="btn" data-x="add">${t('add')}</button>`)}</div></details>`);
-$('#adv').append(data,msg);$('#adv').ontoggle=e=>advOpen=e.target.open};
+if(data)$('#adv').append(data);$('#adv').ontoggle=e=>advOpen=e.target.open};
 
 const baseDetail=detail;
 detail=async function(f){baseDetail(f);const m=/^([tv])(\d+)$/.exec(f.id);if(!m)return;
@@ -79,7 +79,7 @@ const r=data?await sb.from('user_data').update(row).eq('user_id',uid).eq('stamp'
 if(r.error||!r.data?.length){if(tries<3)return run(tries+1);return}}
 store.set('base',merged)}
 window.onUserData=()=>{clearTimeout(pushT);pushT=setTimeout(sync,2000)};
-const wipe=()=>{for(const k of Object.keys(dump()))localStorage.removeItem(k);store.del('base')};
+const wipe=()=>{for(const k of Object.keys(dump()))localStorage.removeItem(k);try{Object.keys(localStorage).filter(k=>k.startsWith('alo.sub.')).forEach(k=>localStorage.removeItem(k))}catch{}store.del('base')};
 // Another account's local data is never uploaded.
 async function pull(){const owner=store.get('owner','');if(owner&&owner!==user.id){wipe();store.set('profile','')}
 store.set('owner',user.id);ready=true;reloadData();await sync()}
