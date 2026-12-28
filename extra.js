@@ -1,8 +1,8 @@
 // Profiles, TMDB details and episodes, cloud sync, watch party, TV remote, install.
-Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch party','ওয়াচ পার্টি'],partyh:['Everyone enters the same code and opens their own copy of the video.','সবাই একই কোড দেবে আর নিজের ভিডিও খুলবে।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
+Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch together','একসাথে দেখো'],copied:['Invite link copied. Send it to your friend.','ইনভাইট লিংক কপি হয়েছে। বন্ধুকে পাঠাও।'],send:['Send this link to your friend:','এই লিংক বন্ধুকে পাঠাও:'],tapplay:['Press play to start','শুরু করতে প্লে চাপো'],partyh:['Friend opens your link. For your own video, both choose the same file.','বন্ধু তোমার লিংক খুলবে। নিজের ভিডিও হলে দুজনই একই ফাইল বেছে নাও।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
 Object.assign(W,{acct:['Account','অ্যাকাউন্ট'],acch:['Optional. Sign in only to keep your list on all your devices.','ঐচ্ছিক। সব ডিভাইসে লিস্ট রাখতে চাইলে সাইন ইন করো।'],adv:['Advanced','অ্যাডভান্সড']});
 const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
-let advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
+let code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
 const profiles=()=>store.get('profiles',[]),pid=()=>store.get('profile','');
 function reloadData(){saved=store.get('saved',{});prog=store.get('prog',{});rate=store.get('rate',{});render()}
 
@@ -28,12 +28,22 @@ $('#eps').innerHTML=(j.episodes||[]).map(e=>{const id=`${fid}s${n}e${e.episode_n
 
 const basePlayer=player;
 player=function(f,file){basePlayer(f,file);const v=$('#v');
-$('#more').insertAdjacentHTML('beforeend',on?`<div class="field"><b>${t('party')}</b><input id="rm" maxlength="12" aria-label="${t('room')}" placeholder="${t('room')}" style="width:130px"><button class="btn" data-x="join">${t('join')}</button><span class="note">${t('partyh')}</span></div>`:'');
-for(const ev of['play','pause','seeked'])v.addEventListener(ev,()=>{if(room&&Date.now()>quiet)room.send({type:'broadcast',event:'s',payload:{time:v.currentTime,paused:v.paused}})})};
-function join(code){if(!code||!sb)return;leave();room=sb.channel('party-'+code.toUpperCase());
-room.on('broadcast',{event:'s'},({payload:p})=>{const v=$('#v');if(!v)return;quiet=Date.now()+800;if(Math.abs(v.currentTime-p.time)>1)v.currentTime=p.time;p.paused?v.pause():v.play().catch(()=>{})}).subscribe(s=>{if(s==='SUBSCRIBED'&&$('#msg'))$('#msg').textContent=t('joined')})}
-function leave(){if(room){sb.removeChannel(room);room=null}}
+if(on)v.insertAdjacentHTML('afterend',`<div class="field"><button class="btn" data-x="party">👥 ${t('party')}</button></div><p class="note" id="pt">${t('partyh')}</p>`);
+for(const ev of['play','pause','seeked'])v.addEventListener(ev,()=>{if(Date.now()>quiet)say()})};
+function say(){const v=$('#v');if(room&&v?.currentSrc)room.send({type:'broadcast',event:'s',payload:{time:v.currentTime,paused:v.paused}})}
+function join(code){if(!code)return;if(!sb){setTimeout(()=>join(code),500);return}leave();room=sb.channel('party-'+code);
+room.on('broadcast',{event:'s'},({payload:p})=>{const v=$('#v');if(!v||!v.currentSrc)return;quiet=Date.now()+800;if(Math.abs(v.currentTime-p.time)>1)v.currentTime=p.time;if(p.paused)v.pause();else v.play().catch(()=>{$('#msg').textContent=t('tapplay')})})
+.on('broadcast',{event:'hello'},say).subscribe(s=>{if(s==='SUBSCRIBED'){if($('#msg'))$('#msg').textContent=t('joined');room.send({type:'broadcast',event:'hello',payload:{}})}})}
+function leave(){if(room){sb.removeChannel(room);room=null;code=''}}
 dlg.addEventListener('close',leave);
+async function invite(){const id=$('#v').dataset.id;if(!code){code=Math.random().toString(36).slice(2,8).toUpperCase();join(code)}
+const link=location.origin+location.pathname+'#party-'+code+(id?'-'+id:'');
+try{await navigator.clipboard.writeText(link);$('#pt').textContent=t('copied')}catch{$('#pt').textContent=t('send')+' '+link}}
+// opening an invite link goes straight into the party
+function fromLink(){const m=/^#party-([A-Z0-9]{6})(?:-(\w+))?$/.exec(location.hash);if(!m||!on)return;
+const open=()=>{const f=m[2]?by(m[2]):null;player(f||null);code=m[1];join(code)};
+if(m[2]&&!by(m[2])&&/^[tv]\d+$/.test(m[2]))setTimeout(open,2500);else open();history.replaceState(null,'',location.pathname)}
+addEventListener('hashchange',fromLink);setTimeout(fromLink,0);
 
 const dump=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^alo\.((p\d+\.)?(saved|prog|rate)|profiles)$/.test(k))o[k]=localStorage.getItem(k)}}catch{}return o};
 let ready=false;
@@ -54,7 +64,7 @@ if(x==='prof'){store.set('profile',v);reloadData()}
 else if(x==='add'){const name=$('#pn').value.trim();if(!name)return;const id='p'+Date.now();store.set('profiles',[...profiles(),{id,name}]);store.set('profile',id);window.onUserData();reloadData()}
 else if(x==='season')season(f,+v)
 else if(x==='trailer'){const k=encodeURIComponent(v);b.parentElement.innerHTML=`<iframe title="Trailer" src="https://www.youtube-nocookie.com/embed/${k}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe><a class="note" style="color:var(--acc)" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${k}">YouTube</a>`}
-else if(x==='join')join($('#rm').value.trim())
+else if(x==='party')invite()
 else if(x==='install'){installEv?.prompt();installEv=null;render()}
 else if((x==='in'||x==='up')&&sb){const c={email:$('#em').value.trim(),password:$('#pw').value};const r=x==='in'?await sb.auth.signInWithPassword(c):await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error){$('#toast').innerHTML=`<span class="btn pri">${esc(r.error.message)}</span>`;setTimeout(()=>$('#toast').innerHTML='',3500)}else if(x==='up'&&!r.data.session)toast('check')}
 else if(x==='out'&&sb){await sb.auth.signOut();render()}});
