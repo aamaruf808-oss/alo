@@ -80,7 +80,7 @@ dialog{margin:auto;width:min(920px,calc(100% - 20px));max-height:94%;background:
 dialog::backdrop{background:#000d;backdrop-filter:blur(6px)}
 .det{display:grid;grid-template-columns:200px 1fr;gap:22px}
 .det .acts{margin-top:16px}
-.stars button{background:none;border:0;font-size:26px;color:var(--line)}.stars .on{color:var(--acc)!important}
+.stars button{background:none;border:0;font-size:30px;color:var(--mute);padding:0 3px}.stars .on{color:var(--acc)!important}
 dialog video{width:100%;max-height:58vh;background:#000;border-radius:14px;margin:12px 0}
 video::cue{font-family:var(--b);background:#000b}
 .file{position:absolute;opacity:0;width:1px;height:1px}label.btn{display:inline-block;cursor:pointer;text-align:center}label.btn:focus-within{outline:2px solid var(--acc)}
@@ -161,7 +161,7 @@ function cleanup(){record();$('#v')?.pause();urls.forEach(URL.revokeObjectURL);u
 dlg.addEventListener('close',()=>{if(dlg.open)return;cleanup();dlg.innerHTML='';render()});
 function show(){dlg.open||dlg.showModal();dlg.scrollTop=0}
 function detail(f){cleanup();const like=films.filter(x=>x.genre===f.genre&&x.id!==f.id).slice(0,6);
-dlg.innerHTML=`<div class="det"><div class="poster" style="${art(f)}"><span>${esc(f.title)}</span></div><div><h2>${esc(f.title)}</h2><p class="note">${esc(f.year)}${f.genre?' · '+t(f.genre):''}</p><p>${esc(f[lang]||f.en)}</p><div class="stars" aria-label="${t('rate')}">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" data-id="${esc(f.id)}" class="${n<=rate[f.id]?'on':''}" aria-label="${n} stars">★</button>`).join('')}</div><div class="acts"><button class="btn pri" data-play="${esc(f.id)}">▶ ${t('play')}</button><button class="btn" data-save="${esc(f.id)}">${saved[f.id]?t('saved'):t('save')}</button><button class="btn" data-close>${t('close')}</button></div></div></div>${row(t('similar'),like)}`;show()}
+dlg.innerHTML=`<div class="det"><div class="poster" style="${art(f)}"><span>${esc(f.title)}</span></div><div><h2>${esc(f.title)}</h2><p class="note">${esc(f.year)}${f.genre?' · '+t(f.genre):''}</p><p>${esc(f[lang]||f.en)}</p><div class="stars" aria-label="${t('rate')}"><span class="note">${t('rate')}: </span>${[1,2,3,4,5].map(n=>`<button data-rate="${n}" data-id="${esc(f.id)}" class="${n<=rate[f.id]?'on':''}" aria-label="${n} stars">${n<=rate[f.id]?'★':'☆'}</button>`).join('')}</div><div class="acts"><button class="btn pri" data-play="${esc(f.id)}">▶ ${t('play')}</button><button class="btn" data-save="${esc(f.id)}">${saved[f.id]?t('saved'):t('save')}</button><button class="btn" data-close>${t('close')}</button></div></div></div>${row(t('similar'),like)}`;show()}
 function player(f,file){cleanup();
 const has=file||f?.src;
 dlg.innerHTML=`<div class="head"><h3>${esc(f?f.title:file?file.name:t('mine'))}</h3><button class="btn" data-close>${t('close')}</button></div>
