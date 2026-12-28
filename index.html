@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOCTRA</title>
 <meta property="og:title" content="NOCTRA"><meta property="og:description" content="Where Every Night Is Premiere Night."><meta property="og:image" content="https://aamaruf808-oss.github.io/alo/logo-full.jpg">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#080914">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="noctra-192.png"><link rel="apple-touch-icon" href="noctra-192.png"><meta name="theme-color" content="#080914">
 <meta name="claude:search" content="NOCTRA is a media hub web app in English and Bangla. Browse classic and open films, filter and sort them, keep a watchlist and history, play your own videos with subtitles, and adjust settings. Dark cinematic look.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;700&family=Hind+Siliguri:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=Manrope:wght@400;500;700&family=Hind+Siliguri:wght@400;600&display=swap">
 <style>
 /* dark cinema: side rail on desktop, tab bar on phone */
-:root{color-scheme:dark;--bg:#080914;--panel:#151525;--hi:#1f1f34;--line:#2e2e4a;--ink:#e8eaf2;--mute:#9a9cb5;--acc:#8b35ff;--on:#fff;--d:'Sora','Hind Siliguri',system-ui,sans-serif;--b:'Manrope','Hind Siliguri',system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#07041a;--panel:#120d2a;--hi:#1f1f34;--line:#2e2e4a;--ink:#e8eaf2;--mute:#9a9cb5;--acc:#8b35ff;--on:#fff;--d:'Sora','Hind Siliguri',system-ui,sans-serif;--b:'Manrope','Hind Siliguri',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--b);-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--d);line-height:1.2;text-wrap:balance}
@@ -104,6 +104,7 @@ dialog video:not([src]){display:none}
 #u{flex:1 1 220px}
 @media(max-width:560px){.det{grid-template-columns:1fr}.det .poster{width:150px}}
 </style>
+<link rel="stylesheet" href="skin.css">
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9"></div>
 <script src="config.js"></script>
@@ -135,7 +136,7 @@ const cfg=Object.assign({accent:'#8b35ff',calm:false,speed:1,size:'medium',auto:
 if(cfg.brand!==2){if(cfg.accent==='#f5b942')cfg.accent='#8b35ff';cfg.brand=2;store.set('cfg',cfg)}
 let lang=store.get('lang','en'),tab='home',genre='all',sort='newest',slide=0,trend=[],found=[],saved=store.get('saved',{}),prog=store.get('prog',{}),rate=store.get('rate',{}),urls=[],note='';
 const t=k=>W[k][lang==='bn'?1:0];
-const all=()=>[...films,...trend,...found,...Object.values(saved),...Object.values(prog).map(p=>p.f)],by=id=>all().find(f=>f.id===id);
+const all=()=>[...films,...(window.shelfItems||[]),...trend,...found,...Object.values(saved),...Object.values(prog).map(p=>p.f)],by=id=>all().find(f=>f.id===id);
 const icons={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',browse:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',lib:'<path d="M6 3h12v18l-6-4-6 4z"/>',mine:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',set:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>'};
 const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,11);
 function art(f){if(f.img)return `background-image:linear-gradient(transparent 55%,#000d),url('${esc(f.img)}')`;const h=hue(f.title),k=h%3,c=a=>`hsl(${(h+45)%360} 85% 66% / ${a})`,d=`hsl(${h} 55% 10%)`;
@@ -243,5 +244,6 @@ render();loadTrend();
 </script>
 <script src="extra.js"></script>
 <script src="addons.js"></script>
+<script src="skin.js"></script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+/* NOCTRA cinema skin: the artwork is the interface, chrome stays out of the way */
+body{font-family:'Outfit','Hind Siliguri',system-ui,sans-serif}
+h1,h2,h3,.logo,.brand{font-family:'Outfit','Hind Siliguri',system-ui,sans-serif}
+.btn{border-radius:99px;border-color:transparent;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.btn.pri{background:var(--acc);box-shadow:0 8px 28px color-mix(in srgb,var(--acc) 40%,transparent)}
+input.btn,select,input:not([type=checkbox]),textarea{border-radius:14px}
+/* header */
+.wrap{margin:0 auto!important;max-width:1280px;padding:0 20px 120px!important}
+.top{position:absolute;top:14px;right:max(16px,calc(50% - 624px));z-index:6;margin:0;justify-content:flex-end;align-items:center;gap:8px}
+.top #q{display:none;width:min(46vw,320px);flex:none}body.searching .top #q{display:block}
+.top .btn,.find{height:42px;padding:0 15px;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.find{width:42px;padding:0;display:grid;place-items:center;border:0;border-radius:50%}
+.find svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.brand{display:flex!important;position:absolute;top:17px;left:max(20px,calc(50% - 620px));z-index:6;margin:0;font-size:19px;letter-spacing:.22em}
+body.searching .brand{display:none!important}
+#app{padding-top:72px;min-height:80vh}
+/* backdrop glow */
+body{background:radial-gradient(900px 500px at 100% -5%,#2a0f5c66,transparent 70%),radial-gradient(700px 500px at -10% 40%,#1c0a4a55,transparent 70%),var(--bg) fixed}
+/* phone: floating tab bar */
+aside#nav{inset:auto 0 calc(10px + env(safe-area-inset-bottom)) 0!important;margin:auto;width:min(460px,calc(100% - 16px))!important;flex-direction:row;justify-content:space-between;gap:0;padding:5px;border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)!important;border-radius:24px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 16px 40px #0008}
+aside#nav .logo{display:none}
+aside#nav button{flex:1;min-width:0;flex-direction:column;gap:2px;font-size:10px;font-weight:500;padding:7px 1px;border:0!important;border-radius:18px}
+aside#nav button[data-tab=browse]{display:none}
+aside#nav button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 38%,transparent),color-mix(in srgb,var(--acc) 12%,transparent));color:var(--ink)!important}
+/* banner */
+.stage{position:relative;overflow:hidden;isolation:isolate;margin:0 -8px;min-height:min(58vh,460px);display:flex;align-items:flex-end;border-radius:22px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 0 44px color-mix(in srgb,var(--acc) 22%,transparent);color:#fff}
+.stage .art{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center}
+.stage::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#07041af2,#07041a66 55%,transparent 80%)}
+.stage>div:nth-child(2){padding:0 20px 38px;max-width:520px;width:100%}
+.stage h2{font-size:clamp(30px,8.5vw,52px);font-weight:800;line-height:1.04;text-transform:uppercase}
+.stage p{color:#d6d3ea;margin:8px 0 0;font-size:14px;-webkit-line-clamp:2}
+.stage .acts{margin-top:14px;gap:8px}.stage .acts .btn{padding:11px 20px;border-radius:12px}
+.stage .btn:not(.pri){background:#ffffff1f;color:#fff}
+.pips{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:6px}
+.pips button{width:14px;height:4px;border:0;border-radius:99px;background:#ffffff45}.pips button.on{width:28px;background:var(--acc)}
+.quick{display:flex;gap:8px;margin-top:14px}.quick .btn{flex:1;text-align:center;font-size:14px;font-weight:500;padding:11px;border-radius:12px;cursor:pointer;border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+/* rows */
+.sec{margin-top:26px}.head{margin-bottom:6px}.head h3{font-size:18px;font-weight:700;display:flex;align-items:center;gap:9px}
+.head h3::before{content:'';width:4px;height:18px;border-radius:9px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.arrows{display:none}.arrows .btn{width:34px;height:34px;padding:0}@media(hover:hover){.arrows{display:flex}}
+.row{margin:0 -20px;padding:8px 20px;gap:12px;scroll-padding:0 20px}
+.card{flex-basis:132px}.card .poster{border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:0 10px 24px #0009;color:#fff}
+.card.wide{flex-basis:222px}.card.wide .poster{aspect-ratio:16/9;font-size:14px;justify-content:center;text-align:center;align-items:flex-end;padding:10px}
+.poster.real span{opacity:0}.card.wide .poster span{opacity:1;text-shadow:0 2px 8px #000}
+.card:hover .poster{border-color:var(--acc);box-shadow:0 0 24px color-mix(in srgb,var(--acc) 45%,transparent)}
+.card small{font-size:12px}
+/* desktop and TV: side menu */
+@media(min-width:900px){
+aside#nav{inset:0 auto 0 0!important;margin:0;width:220px!important;flex-direction:column;justify-content:flex-start;gap:6px;padding:26px 16px;border:0!important;border-radius:0;background:linear-gradient(180deg,#0d0822,#07041a);box-shadow:none}
+aside#nav .logo{display:flex;padding:0 6px 24px;letter-spacing:.18em}
+aside#nav button{flex:none;flex-direction:row;gap:14px;font-size:15px;padding:13px 16px;border-radius:12px;justify-content:flex-start}
+aside#nav button[data-tab=browse]{display:flex}
+aside#nav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 34%,transparent),transparent);box-shadow:inset 3px 0 0 var(--acc)}
+.wrap{margin:0 0 0 220px!important;max-width:none;padding:0 34px 50px!important}
+.brand{display:none!important}.top{right:34px}
+#app{padding-top:76px!important}.stage{margin:0;min-height:360px}
+.stage>div:nth-child(2){padding:0 40px 46px}.stage::after{background:linear-gradient(90deg,#07041af2,#07041a80 45%,transparent 75%)}
+.card.wide{flex-basis:250px}.quick{max-width:420px}}
+/* pages and sheets */
+.group{border:0;border-radius:22px}.tile{border:0;border-radius:20px}
+dialog{border:0;border-radius:26px}
+.banner{height:230px;margin:-20px -20px -60px;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.banner+.det{position:relative}
+@media(max-width:560px){dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:28px 28px 0 0;max-height:92%}.det .poster{margin:auto}.det>div{text-align:center}.det .acts,.det .stars{justify-content:center}}
+#toast{bottom:104px!important}
+
+#toast{bottom:104px!important}
