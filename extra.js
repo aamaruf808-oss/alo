@@ -1,6 +1,7 @@
 // Profiles, TMDB details and episodes, cloud sync, watch party, TV remote, install.
 Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch together','একসাথে দেখো'],copied:['Invite link copied. Send it to your friend.','ইনভাইট লিংক কপি হয়েছে। বন্ধুকে পাঠাও।'],send:['Send this link to your friend:','এই লিংক বন্ধুকে পাঠাও:'],tapplay:['Press play to start','শুরু করতে প্লে চাপো'],partyh:['Friend opens your link. For your own video, both choose the same file.','বন্ধু তোমার লিংক খুলবে। নিজের ভিডিও হলে দুজনই একই ফাইল বেছে নাও।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
 Object.assign(W,{acct:['Account','অ্যাকাউন্ট'],acch:['Optional. Sign in only to keep your list on all your devices.','ঐচ্ছিক। সব ডিভাইসে লিস্ট রাখতে চাইলে সাইন ইন করো।'],adv:['Advanced','অ্যাডভান্সড']});
+Object.assign(W,{forgot:['Forgot password?','পাসওয়ার্ড ভুলে গেছ?'],needem:['Type your email first.','আগে ইমেইল লেখো।'],sent:['If that email has an account, a reset link is on its way.','এই ইমেইলে অ্যাকাউন্ট থাকলে রিসেট লিংক যাচ্ছে।'],newpw:['Set a new password','নতুন পাসওয়ার্ড দাও'],savepw:['Save password','পাসওয়ার্ড সেভ করো'],short:['Use at least 6 characters.','কমপক্ষে ৬ অক্ষর দাও।'],pwok:['Password changed','পাসওয়ার্ড বদলেছে']});
 Object.assign(W,{del:['Delete account','অ্যাকাউন্ট মুছো'],delh:['Removes your account and cloud copy for good. Lists on this device stay.','অ্যাকাউন্ট আর ক্লাউডের কপি চিরতরে মুছে যাবে। এই ডিভাইসের লিস্ট থাকবে।'],delsure:['Tap again to delete forever','চিরতরে মুছতে আবার চাপো'],delfail:['Could not delete. Try again.','মোছা গেল না। আবার চেষ্টা করো।']});
 const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
 let delArmed=0,code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
@@ -10,7 +11,7 @@ function reloadData(){saved=store.get('saved',{});prog=store.get('prog',{});rate
 const baseRender=render;
 render=function(){baseRender();if(tab!=='set'||$('#q').value.trim())return;
 const p=[{id:'',name:t('main')},...profiles()];
-const cloud=!on?`<span class="note">${t('off')}</span>`:user?`<span>${esc(user.email)}</span><button class="btn" data-x="out">${t('signout')}</button>`:`<input id="em" type="email" aria-label="${t('email')}" placeholder="${t('email')}"><input id="pw" type="password" aria-label="${t('pass')}" placeholder="${t('pass')}"><button class="btn pri" data-x="in">${t('signin')}</button><button class="btn" data-x="up">${t('signup')}</button>`;
+const cloud=!on?`<span class="note">${t('off')}</span>`:user?`<span>${esc(user.email)}</span><button class="btn" data-x="out">${t('signout')}</button>`:`<input id="em" type="email" aria-label="${t('email')}" placeholder="${t('email')}"><input id="pw" type="password" aria-label="${t('pass')}" placeholder="${t('pass')}"><button class="btn pri" data-x="in">${t('signin')}</button><button class="btn" data-x="up">${t('signup')}</button><button class="btn" data-x="forgot">${t('forgot')}</button>`;
 const set=$('.set'),groups=[...set.querySelectorAll('.group')],data=groups[groups.length-1],msg=set.querySelector('[role=status]');
 set.querySelector('h2').insertAdjacentHTML('afterend',`<div class="group"><h3>${t('acct')}</h3>${opt(t('cloud'),cloud,user?'':t('acch'))}${user?opt(t('del'),`<button class="btn" data-x="del">${t('del')}</button>`,t('delh')):''}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`);
 set.insertAdjacentHTML('beforeend',`<details id="adv" ${advOpen?'open':''}><summary>${t('adv')}</summary><div class="group"><h3>${t('prof')}</h3>${opt(t('prof'),p.map(x=>`<button class="btn ${x.id===pid()?'on':''}" data-x="prof" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join(''))}${opt(t('add'),`<input id="pn" maxlength="20" aria-label="${t('name')}" placeholder="${t('name')}"><button class="btn" data-x="add">${t('add')}</button>`)}</div></details>`);
@@ -47,18 +48,39 @@ if(m[2]&&!by(m[2])&&/^[tv]\d+$/.test(m[2]))setTimeout(open,2500);else open();his
 addEventListener('hashchange',fromLink);setTimeout(fromLink,0);
 
 const dump=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^alo\.((p\d+\.)?(saved|prog|rate)|profiles)$/.test(k))o[k]=localStorage.getItem(k)}}catch{}return o};
-let ready=false;
-async function push(){if(!user||!ready)return;const at=Date.now();const{error}=await sb.from('user_data').upsert({user_id:user.id,data:dump(),stamp:at});if(!error)store.set('stamp',at)}
-window.onUserData=()=>{store.set('stamp',Date.now());clearTimeout(pushT);pushT=setTimeout(push,2000)};
-const wipe=()=>{for(const k of Object.keys(dump()))localStorage.removeItem(k)};
-// First sign-in on a device takes the cloud copy; after that the newest copy wins.
+// Sync merges item by item against the last synced copy ("base"), so changes made
+// offline or on another device are kept, and deletions carry over.
+const SYNC=/^alo\.((p\d+\.)?(saved|prog|rate)|profiles)$/;
+const items=(k,str)=>{let v;try{v=JSON.parse(str)}catch{}if(!v)return{};return k==='alo.profiles'?Object.fromEntries(v.map(x=>[x.id,x])):v};
+function merge(base,mine,theirs){const out={},J=JSON.stringify;
+for(const k of new Set([...Object.keys(base),...Object.keys(mine),...Object.keys(theirs)])){if(!SYNC.test(k))continue;
+const o=items(k,base[k]),a=items(k,mine[k]),c=items(k,theirs[k]),m={};
+for(const id of new Set([...Object.keys(a),...Object.keys(c)])){const x=a[id],y=c[id];let v;
+if(J(x)===J(o[id]))v=y;else if(J(y)===J(o[id]))v=x;else if(x&&y)v=(y.at||0)>(x.at||0)?y:x;else v=x||y;
+if(v!==undefined)m[id]=v}
+if(Object.keys(m).length)out[k]=J(k==='alo.profiles'?Object.values(m):m)}
+return out}
+const same=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k]);
+let ready=false,queue=Promise.resolve();
+const sync=()=>queue=queue.then(run).catch(()=>{});
+async function run(tries=0){if(!user||!ready)return;const uid=user.id;
+const{data,error}=await sb.from('user_data').select('data,stamp').maybeSingle();if(error||user?.id!==uid)return;
+const before=dump(),merged=merge(store.get('base',{}),before,data?.data||{});
+if(!same(before,merged)){for(const k of Object.keys(before))localStorage.removeItem(k);for(const[k,v]of Object.entries(merged))localStorage.setItem(k,v);
+if(pid()&&!profiles().some(x=>x.id===pid()))store.set('profile','');reloadData()}
+if(!data||!same(data.data||{},merged)){const row={data:merged,stamp:Math.max(Date.now(),(data?.stamp||0)+1)};
+// only overwrite the copy we just read; if another device got there first, merge again
+const r=data?await sb.from('user_data').update(row).eq('user_id',uid).eq('stamp',data.stamp).select('stamp'):await sb.from('user_data').insert({user_id:uid,...row}).select('stamp');
+if(r.error||!r.data?.length){if(tries<3)return run(tries+1);return}}
+store.set('base',merged)}
+window.onUserData=()=>{clearTimeout(pushT);pushT=setTimeout(sync,2000)};
+const wipe=()=>{for(const k of Object.keys(dump()))localStorage.removeItem(k);store.del('base')};
 // Another account's local data is never uploaded.
-async function pull(){ready=false;const{data,error}=await sb.from('user_data').select('data,stamp').maybeSingle();if(error)return;
-const owner=store.get('owner',''),mine=owner===user.id;
-try{if(owner&&!mine){wipe();store.set('profile','')}
-if(data&&(!mine||data.stamp>store.get('stamp',0))){wipe();for(const[k,v]of Object.entries(data.data))localStorage.setItem(k,v);store.set('stamp',data.stamp)}}catch{}
-store.set('owner',user.id);ready=true;reloadData();if(!data||data.stamp<store.get('stamp',0))push()}
-if(on){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>{sb=supabase.createClient(C.url,C.key);sb.auth.onAuthStateChange((e,session)=>{const was=user?.id;user=session?.user||null;if(user&&user.id!==was)setTimeout(pull,0);if(tab==='set')render()})};document.head.append(s)}
+async function pull(){const owner=store.get('owner','');if(owner&&owner!==user.id){wipe();store.set('profile','')}
+store.set('owner',user.id);ready=true;reloadData();await sync()}
+addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+function newPassword(){cleanup();dlg.innerHTML=`<div class="head"><h3>${t('newpw')}</h3><button class="btn" data-close>${t('close')}</button></div><div class="field"><input id="npw" type="password" autocomplete="new-password" aria-label="${t('newpw')}" placeholder="${t('pass')}"><button class="btn pri" data-x="savepw">${t('savepw')}</button></div><p class="note" id="msg" role="status"></p>`;show()}
+if(on){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>{sb=supabase.createClient(C.url,C.key);sb.auth.onAuthStateChange((e,session)=>{if(e==='PASSWORD_RECOVERY')setTimeout(newPassword,0);const was=user?.id;user=session?.user||null;if(user&&user.id!==was)setTimeout(pull,0);if(tab==='set')render()})};document.head.append(s)}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const{x,v,f}=b.dataset;
 if(x==='prof'){store.set('profile',v);reloadData()}
@@ -68,11 +90,13 @@ else if(x==='trailer'){const k=encodeURIComponent(v);b.parentElement.innerHTML=`
 else if(x==='party')invite()
 else if(x==='install'){installEv?.prompt();installEv=null;render()}
 else if((x==='in'||x==='up')&&sb){const c={email:$('#em').value.trim(),password:$('#pw').value};const r=x==='in'?await sb.auth.signInWithPassword(c):await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error){$('#toast').innerHTML=`<span class="btn pri">${esc(r.error.message)}</span>`;setTimeout(()=>$('#toast').innerHTML='',3500)}else if(x==='up'&&!r.data.session)toast('check')}
+else if(x==='forgot'&&sb){const email=$('#em').value.trim();if(!email)return toast('needem');const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error){$('#toast').innerHTML=`<span class="btn pri">${esc(error.message)}</span>`;setTimeout(()=>$('#toast').innerHTML='',3500)}else toast('sent')}
+else if(x==='savepw'&&sb){const password=$('#npw').value;if(password.length<6){$('#msg').textContent=t('short');return}const{error}=await sb.auth.updateUser({password});if(error)$('#msg').textContent=error.message;else{dlg.close();toast('pwok')}}
 else if(x==='out'&&sb){await sb.auth.signOut();render()}
 else if(x==='del'&&sb){if(Date.now()-delArmed>5000){delArmed=Date.now();b.textContent=t('delsure');return}
 b.disabled=true;ready=false;clearTimeout(pushT);const{error}=await sb.functions.invoke('delete-account',{method:'POST'});
 if(error){ready=true;b.disabled=false;toast('delfail');return}
-await sb.auth.signOut({scope:'local'});user=null;store.del('owner');store.del('stamp');render();toast('done')}});
+await sb.auth.signOut({scope:'local'});user=null;store.del('owner');store.del('base');render();toast('done')}});
 
 // TV remote: arrows move focus to the nearest control
 document.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||/INPUT|SELECT|TEXTAREA|VIDEO/.test(e.target.tagName)||($('#v')&&d[0]))return;

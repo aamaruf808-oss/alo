@@ -1,4 +1,4 @@
-// Built-in add-ons. They ship with Alo, so no third-party code ever runs.
+// Built-in add-ons. They ship with NOCTRA, so no third-party code ever runs.
 Object.assign(W,{addons:['Add-ons','অ্যাড-অন'],addh:['Extra features you can switch on or off.','বাড়তি ফিচার, চাইলে চালু বা বন্ধ করো।'],install_:['Add','যোগ করো'],remove:['Remove','সরাও'],
 th:['Theme Pack','থিম প্যাক'],thh:['More colors, including a light theme.','আরও থিম, লাইট থিমসহ।'],cal:['Movie Calendar','মুভি ক্যালেন্ডার'],calh:['Upcoming movies and their release dates.','আসন্ন মুভি আর মুক্তির তারিখ।'],stat:['My Statistics','আমার হিসাব'],stath:['See how much you have watched.','কতটা দেখেছ তা দেখো।'],subm:['Subtitle Manager','সাবটাইটেল ম্যানেজার'],submh:['Change subtitle color and remember subtitles for each movie.','সাবটাইটেলের রং বদলাও, প্রতিটা মুভির সাবটাইটেল মনে রাখো।'],
 midnight:['Midnight','মিডনাইট'],light:['Light','লাইট'],amoled:['Pure black','একদম কালো'],plum:['Plum','প্লাম'],color:['Subtitle color','সাবটাইটেলের রং'],bg:['Dark background','পেছনে কালো'],white:['White','সাদা'],yellow:['Yellow','হলুদ'],cyan:['Cyan','নীলচে'],
@@ -9,8 +9,8 @@ const THEMES={midnight:{},amoled:{'--bg':'#000','--panel':'#0b0b0d','--hi':'#151
 function theme(){const r=document.documentElement,name=has('th')&&THEMES[cfg.theme]?cfg.theme:'midnight';
 for(const k of['--bg','--panel','--hi','--line','--ink','--mute'])r.style.removeProperty(k);
 for(const[k,v]of Object.entries(THEMES[name]))r.style.setProperty(k,v);r.style.colorScheme=name==='light'?'light':'dark';
-if(name==='light'){r.style.setProperty('--acc',`color-mix(in srgb, ${cfg.accent} 55%, #000)`);r.style.setProperty('--on','#fff')}else r.style.removeProperty('--on')}
-document.head.insertAdjacentHTML('beforeend','<style>.hero,.poster{color:#fff}.hero .btn:not(.pri){background:#1a2430cc;color:#fff}</style>');
+if(name==='light'){r.style.setProperty('--acc',`color-mix(in srgb, ${cfg.accent} 55%, #000)`);r.style.setProperty('--on','#fff')}else r.style.setProperty('--on',onAcc())}
+document.head.insertAdjacentHTML('beforeend','<style>:root[style*="color-scheme: light"] :is(.logo,.brand) img{background:#151525;border-radius:10px;padding:4px}.hero,.poster{color:#fff}.hero .btn:not(.pri){background:#1a2430cc;color:#fff}</style>');
 let calendar=null;
 function stats(){const p=Object.values(prog),r=Object.values(rate).map(Number).filter(Boolean);
 return[[t('started'),p.length],[t('finished'),p.filter(x=>x.pct>=95).length],[t('hours'),(p.reduce((a,x)=>a+(Number(x.time)||0),0)/3600).toFixed(1)],[t('insaved'),Object.keys(saved).length],[t('avg'),r.length?(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1)+' ★':'–']].map(([k,v])=>`<div class="tile" style="cursor:default"><b>${v}</b><small>${k}</small></div>`).join('')}

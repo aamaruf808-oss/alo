@@ -1,6 +1,8 @@
-# Alo
+# NOCTRA
+Where Every Night Is Premiere Night.
+
 A media hub in English and Bangla: browse, watchlist, history, profiles, your own videos with subtitles.
-Alo hosts no movies.
+NOCTRA hosts no movies.
 
 ## Run
 Serve this folder over HTTPS (GitHub Pages: Settings > Pages > Deploy from branch).
