@@ -1,12 +1,13 @@
 // Profiles, TMDB details and episodes, cloud sync, watch party, TV remote, install.
 Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch together','একসাথে দেখো'],copied:['Invite link copied. Send it to your friend.','ইনভাইট লিংক কপি হয়েছে। বন্ধুকে পাঠাও।'],send:['Send this link to your friend:','এই লিংক বন্ধুকে পাঠাও:'],tapplay:['Press play to start','শুরু করতে প্লে চাপো'],partyh:['Friend opens your link. For your own video, both choose the same file.','বন্ধু তোমার লিংক খুলবে। নিজের ভিডিও হলে দুজনই একই ফাইল বেছে নাও।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
 Object.assign(W,{acct:['Account','অ্যাকাউন্ট'],acch:['Optional. Sign in only to keep your list on all your devices.','ঐচ্ছিক। সব ডিভাইসে লিস্ট রাখতে চাইলে সাইন ইন করো।'],adv:['Advanced','অ্যাডভান্সড']});
+Object.assign(W,{newver:['New version ready. Tap to update.','নতুন ভার্সন এসেছে। আপডেট করতে চাপো।']});
 Object.assign(W,{forgot:['Forgot password?','পাসওয়ার্ড ভুলে গেছ?'],needem:['Type your email first.','আগে ইমেইল লেখো।'],sent:['If that email has an account, a reset link is on its way.','এই ইমেইলে অ্যাকাউন্ট থাকলে রিসেট লিংক যাচ্ছে।'],newpw:['Set a new password','নতুন পাসওয়ার্ড দাও'],savepw:['Save password','পাসওয়ার্ড সেভ করো'],short:['Use at least 6 characters.','কমপক্ষে ৬ অক্ষর দাও।'],pwok:['Password changed','পাসওয়ার্ড বদলেছে']});
 Object.assign(W,{del:['Delete account','অ্যাকাউন্ট মুছো'],delh:['Removes your account and cloud copy for good. Lists on this device stay.','অ্যাকাউন্ট আর ক্লাউডের কপি চিরতরে মুছে যাবে। এই ডিভাইসের লিস্ট থাকবে।'],delsure:['Tap again to delete forever','চিরতরে মুছতে আবার চাপো'],delfail:['Could not delete. Try again.','মোছা গেল না। আবার চেষ্টা করো।']});
 const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
 let delArmed=0,code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
 const profiles=()=>store.get('profiles',[]),pid=()=>store.get('profile','');
-function reloadData(){saved=store.get('saved',{});prog=store.get('prog',{});rate=store.get('rate',{});render()}
+function reloadData(){Object.assign(cfg,store.get('cfg',{}));lang=store.get('lang','en');saved=store.get('saved',{});prog=store.get('prog',{});rate=store.get('rate',{});render()}
 
 const baseRender=render;
 render=function(){baseRender();if(tab!=='set'||$('#q').value.trim())return;
@@ -47,18 +48,20 @@ const open=()=>{const f=m[2]?by(m[2]):null;player(f||null);code=m[1];join(code)}
 if(m[2]&&!by(m[2])&&/^[tv]\d+$/.test(m[2]))setTimeout(open,2500);else open();history.replaceState(null,'',location.pathname)}
 addEventListener('hashchange',fromLink);setTimeout(fromLink,0);
 
-const dump=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^alo\.((p\d+\.)?(saved|prog|rate)|profiles)$/.test(k))o[k]=localStorage.getItem(k)}}catch{}return o};
+const dump=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^alo\.((p\d+\.)?(saved|prog|rate)|profiles|cfg|lang)$/.test(k))o[k]=localStorage.getItem(k)}}catch{}return o};
 // Sync merges item by item against the last synced copy ("base"), so changes made
 // offline or on another device are kept, and deletions carry over.
-const SYNC=/^alo\.((p\d+\.)?(saved|prog|rate)|profiles)$/;
-const items=(k,str)=>{let v;try{v=JSON.parse(str)}catch{}if(!v)return{};return k==='alo.profiles'?Object.fromEntries(v.map(x=>[x.id,x])):v};
+const SYNC=/^alo\.((p\d+\.)?(saved|prog|rate)|profiles|cfg|lang)$/;
+const items=(k,str)=>{let v;try{v=JSON.parse(str)}catch{}if(!v)return{};if(k==='alo.lang')return{v};return k==='alo.profiles'?Object.fromEntries(v.map(x=>[x.id,x])):v};
 function merge(base,mine,theirs){const out={},J=JSON.stringify;
 for(const k of new Set([...Object.keys(base),...Object.keys(mine),...Object.keys(theirs)])){if(!SYNC.test(k))continue;
-const o=items(k,base[k]),a=items(k,mine[k]),c=items(k,theirs[k]),m={};
+const o=items(k,base[k]),c=items(k,theirs[k]),m={};let a=items(k,mine[k]);
+// a device syncing settings for the first time takes the account's settings
+if(/^alo\.(cfg|lang)$/.test(k)&&!base[k])a={...a,...c};
 for(const id of new Set([...Object.keys(a),...Object.keys(c)])){const x=a[id],y=c[id];let v;
-if(J(x)===J(o[id]))v=y;else if(J(y)===J(o[id]))v=x;else if(x&&y)v=(y.at||0)>(x.at||0)?y:x;else v=x||y;
+if(J(x)===J(o[id]))v=y;else if(J(y)===J(o[id]))v=x;else if(x!==undefined&&y!==undefined)v=(y.at||0)>(x.at||0)?y:x;else v=x??y;
 if(v!==undefined)m[id]=v}
-if(Object.keys(m).length)out[k]=J(k==='alo.profiles'?Object.values(m):m)}
+if(Object.keys(m).length)out[k]=J(k==='alo.profiles'?Object.values(m):k==='alo.lang'?m.v:m)}
 return out}
 const same=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k]);
 let ready=false,queue=Promise.resolve();
@@ -107,4 +110,4 @@ for(const x of els){if(x===a)continue;const[bx,by_]=c(x),f=(bx-ax)*d[0]+(by_-ay)
 if(best){e.preventDefault();best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}});
 
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(tab==='set')render()});
-if('serviceWorker'in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+if('serviceWorker'in navigator&&location.protocol==='https:')try{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('#toast').innerHTML=`<button class="btn pri" onclick="location.reload()">${t('newver')}</button>`});navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
