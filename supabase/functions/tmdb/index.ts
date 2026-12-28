@@ -1,5 +1,5 @@
 const cors={'Access-Control-Allow-Origin':'https://aamaruf808-oss.github.io','Access-Control-Allow-Headers':'authorization, apikey, content-type','Access-Control-Allow-Methods':'GET, OPTIONS'};
-const allowed=/^(trending\/movie\/week|search\/multi|(movie|tv)\/\d+|tv\/\d+\/season\/\d+)$/;
+const allowed=/^(trending\/movie\/week|movie\/upcoming|search\/multi|(movie|tv)\/\d+|tv\/\d+\/season\/\d+)$/;
 const reply=(body:string,status:number)=>new Response(body,{status,headers:{...cors,'Content-Type':'application/json'}});
 Deno.serve(async(req:Request)=>{
   if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
