@@ -1,5 +1,5 @@
 const cors={'Access-Control-Allow-Origin':'https://aamaruf808-oss.github.io','Access-Control-Allow-Headers':'authorization, apikey, content-type','Access-Control-Allow-Methods':'GET, OPTIONS'};
-const allowed=/^(trending\/movie\/week|movie\/upcoming|search\/multi|(movie|tv)\/\d+|tv\/\d+\/season\/\d+)$/;
+const allowed=/^(trending\/movie\/week|movie\/upcoming|search\/multi|(movie|tv)\/\d+(\/watch\/providers)?|tv\/\d+\/season\/\d+)$/;
 const reply=(body:string,status:number,cache='no-store')=>new Response(body,{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':cache}});
 // best-effort limit per visitor (each server instance counts on its own)
 const hits=new Map<string,{n:number,t:number}>();

@@ -2,10 +2,11 @@
 Object.assign(W,{prof:['Profiles','প্রোফাইল'],main:['Main','প্রধান'],add:['Add profile','প্রোফাইল যোগ'],name:['Profile name','প্রোফাইলের নাম'],cast:['Cast','অভিনয়ে'],trailer:['Watch trailer','ট্রেলার দেখো'],score:['TMDB rating','TMDB রেটিং'],seasons:['Seasons','সিজন'],cloud:['Cloud sync','ক্লাউড সিঙ্ক'],off:['Not set up yet','এখনও চালু হয়নি'],email:['Email','ইমেইল'],pass:['Password (6+ characters)','পাসওয়ার্ড (৬+ অক্ষর)'],signin:['Sign in','সাইন ইন'],signup:['Create account','অ্যাকাউন্ট খোলো'],signout:['Sign out','সাইন আউট'],check:['Check your email to confirm, then sign in.','ইমেইল কনফার্ম করে সাইন ইন করো।'],party:['Watch together','একসাথে দেখো'],copied:['Invite link copied. Send it to your friend.','ইনভাইট লিংক কপি হয়েছে। বন্ধুকে পাঠাও।'],send:['Send this link to your friend:','এই লিংক বন্ধুকে পাঠাও:'],tapplay:['Press play to start','শুরু করতে প্লে চাপো'],partyh:['Friend opens your link. For your own video, both choose the same file.','বন্ধু তোমার লিংক খুলবে। নিজের ভিডিও হলে দুজনই একই ফাইল বেছে নাও।'],room:['Room code','রুম কোড'],join:['Join','যোগ দাও'],joined:['Joined','যোগ হয়েছে'],install:['Install app','অ্যাপ ইনস্টল']});
 Object.assign(W,{acct:['Account','অ্যাকাউন্ট'],acch:['Optional. Sign in only to keep your list on all your devices.','ঐচ্ছিক। সব ডিভাইসে লিস্ট রাখতে চাইলে সাইন ইন করো।'],adv:['Advanced','অ্যাডভান্সড']});
 Object.assign(W,{newver:['New version ready. Tap to update.','নতুন ভার্সন এসেছে। আপডেট করতে চাপো।']});
+Object.assign(W,{leave:['Leave room','রুম ছাড়ো'],left:['You left the room.','তুমি রুম ছেড়েছ।'],ishost:['You are the host. Your play, pause and seek control the room.','তুমি হোস্ট। তোমার প্লে, পজ আর সিক সবার জন্য চলবে।'],isguest:['Following the host.','হোস্টের সাথে চলছে।'],lost:['Connection lost. Trying again…','সংযোগ কেটে গেছে। আবার চেষ্টা হচ্ছে…']});
 Object.assign(W,{forgot:['Forgot password?','পাসওয়ার্ড ভুলে গেছ?'],needem:['Type your email first.','আগে ইমেইল লেখো।'],sent:['If that email has an account, a reset link is on its way.','এই ইমেইলে অ্যাকাউন্ট থাকলে রিসেট লিংক যাচ্ছে।'],newpw:['Set a new password','নতুন পাসওয়ার্ড দাও'],savepw:['Save password','পাসওয়ার্ড সেভ করো'],short:['Use at least 6 characters.','কমপক্ষে ৬ অক্ষর দাও।'],pwok:['Password changed','পাসওয়ার্ড বদলেছে']});
 Object.assign(W,{del:['Delete account','অ্যাকাউন্ট মুছো'],delh:['Removes your account and cloud copy for good. Lists on this device stay.','অ্যাকাউন্ট আর ক্লাউডের কপি চিরতরে মুছে যাবে। এই ডিভাইসের লিস্ট থাকবে।'],delsure:['Tap again to delete forever','চিরতরে মুছতে আবার চাপো'],delfail:['Could not delete. Try again.','মোছা গেল না। আবার চেষ্টা করো।']});
 const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
-let delArmed=0,code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
+let host=false,delArmed=0,code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
 const profiles=()=>store.get('profiles',[]),pid=()=>store.get('profile','');
 function reloadData(){Object.assign(cfg,store.get('cfg',{}));lang=store.get('lang','en');saved=store.get('saved',{});prog=store.get('prog',{});rate=store.get('rate',{});render()}
 
@@ -31,15 +32,16 @@ $('#eps').innerHTML=(j.episodes||[]).map(e=>{const id=`${fid}s${n}e${e.episode_n
 
 const basePlayer=player;
 player=function(f,file){basePlayer(f,file);const v=$('#v');
-if(on)v.insertAdjacentHTML('afterend',`<div class="field"><button class="btn" data-x="party">👥 ${t('party')}</button></div><p class="note" id="pt">${t('partyh')}</p>`);
+if(on)v.insertAdjacentHTML('afterend',`<div class="field"><button class="btn" data-x="party">👥 ${t('party')}</button><button class="btn" data-x="leave" hidden>${t('leave')}</button></div><p class="note" id="pt">${t('partyh')}</p>`);
 for(const ev of['play','pause','seeked'])v.addEventListener(ev,()=>{if(Date.now()>quiet)say()})};
-function say(){const v=$('#v');if(room&&v?.currentSrc)room.send({type:'broadcast',event:'s',payload:{time:v.currentTime,paused:v.paused}})}
+function say(){const v=$('#v');if(host&&room&&v?.currentSrc)room.send({type:'broadcast',event:'s',payload:{time:v.currentTime,paused:v.paused}})}
 function join(code){if(!code)return;if(!sb){setTimeout(()=>join(code),500);return}leave();room=sb.channel('party-'+code);
 room.on('broadcast',{event:'s'},({payload:p})=>{const v=$('#v');if(!v||!v.currentSrc)return;quiet=Date.now()+800;if(Math.abs(v.currentTime-p.time)>1)v.currentTime=p.time;if(p.paused)v.pause();else v.play().catch(()=>{$('#msg').textContent=t('tapplay')})})
-.on('broadcast',{event:'hello'},say).subscribe(s=>{if(s==='SUBSCRIBED'){if($('#msg'))$('#msg').textContent=t('joined');room.send({type:'broadcast',event:'hello',payload:{}})}})}
-function leave(){if(room){sb.removeChannel(room);room=null;code=''}}
+.on('broadcast',{event:'hello'},say).subscribe(s=>{if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('lost');if(s==='SUBSCRIBED'){status(host?'ishost':'isguest');if($('[data-x=leave]'))$('[data-x=leave]').hidden=false;if($('#msg'))$('#msg').textContent=t('joined');room.send({type:'broadcast',event:'hello',payload:{}})}})}
+function leave(){if(room){sb.removeChannel(room);room=null;code='';host=false}}
+const status=k=>{if($('#pt'))$('#pt').textContent=t(k)};
 dlg.addEventListener('close',leave);
-async function invite(){const id=$('#v').dataset.id;if(!code){code=Math.random().toString(36).slice(2,8).toUpperCase();join(code)}
+async function invite(){const id=$('#v').dataset.id;if(!code){host=true;code=Math.random().toString(36).slice(2,8).toUpperCase();join(code)}
 const link=location.origin+location.pathname+'#party-'+code+(id?'-'+id:'');
 try{await navigator.clipboard.writeText(link);$('#pt').textContent=t('copied')}catch{$('#pt').textContent=t('send')+' '+link}}
 // opening an invite link goes straight into the party
@@ -91,6 +93,7 @@ else if(x==='add'){const name=$('#pn').value.trim();if(!name)return;const id='p'
 else if(x==='season')season(f,+v)
 else if(x==='trailer'){const k=encodeURIComponent(v);b.parentElement.innerHTML=`<iframe title="Trailer" src="https://www.youtube-nocookie.com/embed/${k}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe><a class="note" style="color:var(--acc)" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${k}">YouTube</a>`}
 else if(x==='party')invite()
+else if(x==='leave'){leave();b.hidden=true;status('left')}
 else if(x==='install'){installEv?.prompt();installEv=null;render()}
 else if((x==='in'||x==='up')&&sb){const c={email:$('#em').value.trim(),password:$('#pw').value};const r=x==='in'?await sb.auth.signInWithPassword(c):await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error){$('#toast').innerHTML=`<span class="btn pri">${esc(r.error.message)}</span>`;setTimeout(()=>$('#toast').innerHTML='',3500)}else if(x==='up'&&!r.data.session)toast('check')}
 else if(x==='forgot'&&sb){const email=$('#em').value.trim();if(!email)return toast('needem');const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error){$('#toast').innerHTML=`<span class="btn pri">${esc(error.message)}</span>`;setTimeout(()=>$('#toast').innerHTML='',3500)}else toast('sent')}
