@@ -136,10 +136,10 @@ const cfg=Object.assign({accent:'#8b35ff',calm:false,speed:1,size:'medium',auto:
 // one-time move from the old default yellow to the NOCTRA purple
 if(cfg.brand!==2){if(cfg.accent==='#f5b942')cfg.accent='#8b35ff';cfg.brand=2;store.set('cfg',cfg)}
 let lang=store.get('lang','en'),tab='home',genre='all',sort='newest',slide=0,trend=[],found=[],saved=store.get('saved',{}),prog=store.get('prog',{}),rate=store.get('rate',{}),urls=[],note='';
-const t=k=>W[k][lang==='bn'?1:0];
+const t=k=>W[k]?.[lang==='bn'?1:0]??'';
 const all=()=>[...films,...(window.shelfItems||[]),...trend,...found,...Object.values(saved),...Object.values(prog).map(p=>p.f)],by=id=>all().find(f=>f.id===id);
 const icons={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',browse:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',lib:'<path d="M6 3h12v18l-6-4-6 4z"/>',mine:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',set:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>'};
-const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,11);
+const hue=s=>[...String(s??'')].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,11);
 function art(f){if(f.img)return `background-image:linear-gradient(transparent 55%,#000d),url('${esc(f.img)}')`;const h=hue(f.title),k=h%3,c=a=>`hsl(${(h+45)%360} 85% 66% / ${a})`,d=`hsl(${h} 55% 10%)`;
 const shape=[`radial-gradient(circle at 68% 30%,${c(1)} 0 17%,${c(.2)} 18% 28%,transparent 29%)`,`repeating-radial-gradient(circle at 100% 0,transparent 0 22px,${c(.18)} 23px 25px)`,`linear-gradient(115deg,transparent 40%,${c(.7)} 41% 48%,transparent 49% 54%,${c(.35)} 55% 60%,transparent 61%)`][k];
 return `background-image:linear-gradient(transparent 50%,#000c),${shape},linear-gradient(165deg,hsl(${h} 55% 34%),${d})`}
@@ -234,8 +234,7 @@ else if('close'in d)dlg.close()
 else if(d.accent){cfg.accent=d.accent;store.set('cfg',cfg);render()}
 else if('export'in d)$('#bk').value=JSON.stringify({saved,prog,rate,cfg})
 else if('copy'in d){try{await navigator.clipboard.writeText($('#bk').value||JSON.stringify({saved,prog,rate,cfg}));toast('done')}catch{$('#bk').select()}}
-else if('import'in d){try{const x=JSON.parse($('#bk').value);if(!x.saved||!x.prog)throw 0;for(const k of['saved','prog','rate','cfg'])if(x[k])store.set(k,x[k]);saved=x.saved;prog=x.prog;rate=x.rate||{};Object.assign(cfg,x.cfg);render();toast('done')}catch{toast('bad')}}
-else if('clear'in d){if(Date.now()-armed>4000){armed=Date.now();b.textContent=t('sure');return}try{Object.keys(localStorage).filter(k=>/^alo\.((p\d+\.)?(saved|prog|rate)|sub\..*|profiles|profile|key|jf)$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}saved={};prog={};rate={};trend=[];window.onUserData?.();render();loadTrend();toast('done')}});
+else if('clear'in d){if(Date.now()-armed>4000){armed=Date.now();b.textContent=t('sure');return}try{Object.keys(localStorage).filter(k=>/^alo\.((p\d+\.)?(saved|prog|rate)|sub\..*|profiles|profile|key|jf|undo|imported)$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}saved={};prog={};rate={};trend=[];window.onUserData?.();render();loadTrend();toast('done')}});
 document.addEventListener('change',e=>{if(e.target.id==='mine'){const x=e.target.files[0];if(x)player(null,x);return}const k=e.target.dataset?.cfg;if(k){cfg[k]=e.target.type==='checkbox'?e.target.checked:k==='speed'?+e.target.value:e.target.value;store.set('cfg',cfg);apply()}else if(e.target.id==='sort'){sort=e.target.value;render()}});
 document.addEventListener('keydown',e=>{const v=$('#v');if(!v||/INPUT|SELECT|BUTTON|VIDEO|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
 if(k===' '){e.preventDefault();v.paused?v.play().catch(()=>{}):v.pause()}else if(k==='arrowleft')v.currentTime-=10;else if(k==='arrowright')v.currentTime+=10;else if(k==='f')full();else if(k==='m')v.muted=!v.muted});
@@ -247,5 +246,6 @@ render();loadTrend();
 <script src="addons.js"></script>
 <script src="skin.js"></script>
 <script src="more.js"></script>
+<script src="backup.js"></script>
 </body>
 </html>

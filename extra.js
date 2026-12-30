@@ -5,6 +5,7 @@ Object.assign(W,{newver:['New version ready. Tap to update.','নতুন ভ�
 Object.assign(W,{leave:['Leave room','রুম ছাড়ো'],left:['You left the room.','তুমি রুম ছেড়েছ।'],ishost:['You are the host. Your play, pause and seek control the room.','তুমি হোস্ট। তোমার প্লে, পজ আর সিক সবার জন্য চলবে।'],isguest:['Following the host.','হোস্টের সাথে চলছে।'],lost:['Connection lost. Trying again…','সংযোগ কেটে গেছে। আবার চেষ্টা হচ্ছে…']});
 Object.assign(W,{forgot:['Forgot password?','পাসওয়ার্ড ভুলে গেছ?'],needem:['Type your email first.','আগে ইমেইল লেখো।'],sent:['If that email has an account, a reset link is on its way.','এই ইমেইলে অ্যাকাউন্ট থাকলে রিসেট লিংক যাচ্ছে।'],newpw:['Set a new password','নতুন পাসওয়ার্ড দাও'],savepw:['Save password','পাসওয়ার্ড সেভ করো'],short:['Use at least 6 characters.','কমপক্ষে ৬ অক্ষর দাও।'],pwok:['Password changed','পাসওয়ার্ড বদলেছে']});
 Object.assign(W,{del:['Delete account','অ্যাকাউন্ট মুছো'],delh:['Removes your account and cloud copy for good. Lists on this device stay.','অ্যাকাউন্ট আর ক্লাউডের কপি চিরতরে মুছে যাবে। এই ডিভাইসের লিস্ট থাকবে।'],delsure:['Tap again to delete forever','চিরতরে মুছতে আবার চাপো'],delfail:['Could not delete. Try again.','মোছা গেল না। আবার চেষ্টা করো।']});
+Object.assign(W,{syncbad:['Sync stopped: your cloud copy looks damaged. Nothing on this device or in the cloud was changed. Export a backup from Settings to be safe.','সিঙ্ক বন্ধ: ক্লাউডের কপি নষ্ট মনে হচ্ছে। এই ডিভাইস বা ক্লাউডে কিছু বদলানো হয়নি। সাবধানে থাকতে সেটিংস থেকে ব্যাকআপ নিয়ে রাখো।']});
 const C=window.ALO_CONFIG||{},on=!!(C.url&&C.key);
 let host=false,delArmed=0,code='',advOpen=false,sb=null,user=null,pushT,installEv=null,room=null,quiet=0;
 const profiles=()=>store.get('profiles',[]),pid=()=>store.get('profile','');
@@ -15,7 +16,7 @@ render=function(){baseRender();if(tab!=='set'||$('#q').value.trim())return;
 const p=[{id:'',name:t('main')},...profiles()];
 const cloud=!on?`<span class="note">${t('off')}</span>`:user?`<span>${esc(user.email)}</span><button class="btn" data-x="out">${t('signout')}</button>`:`<input id="em" type="email" aria-label="${t('email')}" placeholder="${t('email')}"><input id="pw" type="password" aria-label="${t('pass')}" placeholder="${t('pass')}"><button class="btn pri" data-x="in">${t('signin')}</button><button class="btn" data-x="up">${t('signup')}</button><button class="btn" data-x="forgot">${t('forgot')}</button>`;
 const set=$('.set'),data=set.querySelector('#set-data');
-set.querySelector('h2').insertAdjacentHTML('afterend',`<div class="group"><h3>${t('acct')}</h3>${opt(t('cloud'),cloud,user?'':t('acch'))}${user?opt(t('del'),`<button class="btn" data-x="del">${t('del')}</button>`,t('delh')):''}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`);
+set.querySelector('h2').insertAdjacentHTML('afterend',`<div class="group"><h3>${t('acct')}</h3>${opt(t('cloud'),cloud,user?(window.syncBad?t('syncbad'):''):t('acch'))}${user?opt(t('del'),`<button class="btn" data-x="del">${t('del')}</button>`,t('delh')):''}${installEv?opt(t('install'),`<button class="btn pri" data-x="install">${t('install')}</button>`):''}</div>`);
 set.insertAdjacentHTML('beforeend',`<details id="adv" ${advOpen?'open':''}><summary>${t('adv')}</summary><div class="group"><h3>${t('prof')}</h3>${opt(t('prof'),p.map(x=>`<button class="btn ${x.id===pid()?'on':''}" data-x="prof" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join(''))}${opt(t('add'),`<input id="pn" maxlength="20" aria-label="${t('name')}" placeholder="${t('name')}"><button class="btn" data-x="add">${t('add')}</button>`)}</div></details>`);
 if(data)$('#adv').append(data);$('#adv').ontoggle=e=>advOpen=e.target.open};
 
@@ -63,29 +64,64 @@ if(/^alo\.(cfg|lang)$/.test(k)&&!base[k])a={...a,...c};
 for(const id of new Set([...Object.keys(a),...Object.keys(c)])){const x=a[id],y=c[id];let v;
 if(J(x)===J(o[id]))v=y;else if(J(y)===J(o[id]))v=x;else if(x!==undefined&&y!==undefined)v=(y.at||0)>(x.at||0)?y:x;else v=x??y;
 if(v!==undefined)m[id]=v}
-if(Object.keys(m).length)out[k]=J(k==='alo.profiles'?Object.values(m):k==='alo.lang'?m.v:m)}
+// an emptied list is written out as empty: a missing list never means "delete everything"
+if(k!=='alo.lang')out[k]=J(k==='alo.profiles'?Object.values(m):m);else if(m.v!==undefined)out[k]=J(m.v)}
 return out}
 const same=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k]);
 let ready=false,queue=Promise.resolve();
-const sync=()=>queue=queue.then(run).catch(()=>{});
-async function run(tries=0){if(!user||!ready)return;const uid=user.id;
-const{data,error}=await sb.from('user_data').select('data,stamp').maybeSingle();if(error||user?.id!==uid)return;
-const before=dump(),merged=merge(store.get('base',{}),before,data?.data||{});
-if(!same(before,merged)){for(const k of Object.keys(before))localStorage.removeItem(k);for(const[k,v]of Object.entries(merged))localStorage.setItem(k,v);
+const sync=()=>queue=queue.then(()=>run()).catch(()=>false);
+window.syncNow=sync;
+// a stored value that cannot be read must never count as "everything was deleted"
+const readable=(k,s)=>{try{const v=JSON.parse(s);return k==='alo.lang'?typeof v==='string':k==='alo.profiles'?Array.isArray(v):!!v&&typeof v==='object'&&!Array.isArray(v)}catch{return false}};
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),parse=s=>{try{return JSON.parse(s)}catch{}};
+const ENTRY={saved:isObj,prog:v=>isObj(v)&&isObj(v.f),rate:v=>Number.isFinite(v),profiles:v=>isObj(v)&&typeof v.id==='string'};
+const kind=k=>k.slice(k.lastIndexOf('.')+1);
+// strict check: the list and every entry in it must be what the app itself writes
+function valid(k,s){if(typeof s!=='string'||!readable(k,s))return false;const ok=ENTRY[kind(k)];return!ok||Object.values(parse(s)).every(ok)}
+// local data: drop only the broken entries (using the last synced version if there is one), keep the rest
+function tidy(k,s,last){if(valid(k,s))return s;const ok=ENTRY[kind(k)],v=parse(s),old=parse(last);
+if(k.endsWith('profiles'))return JSON.stringify(v.filter(ok));
+for(const id of Object.keys(v))if(!ok(v[id])){if(ok(old?.[id]))v[id]=old[id];else delete v[id]}return JSON.stringify(v)}
+function repair(src,base){const out={};for(const[k,v]of Object.entries(src)){if(readable(k,v))out[k]=tidy(k,v,base[k]);else if(base[k])out[k]=base[k]}return out}
+const damaged=d=>!isObj(d)||Object.entries(d).some(([k,v])=>SYNC.test(k)&&!valid(k,v));
+// a list the cloud does not have counts as unchanged, never as emptied
+function cloudCopy(d,base){const out={...d};for(const[k,v]of Object.entries(base))if(SYNC.test(k)&&!(k in out)&&valid(k,v))out[k]=v;return out}
+window.syncBad=false;
+function flag(bad){if(bad===window.syncBad)return;window.syncBad=bad;$('#syncbad')?.remove();
+if(bad){const b=document.createElement('button');b.id='syncbad';b.className='btn';b.setAttribute('role','alert');b.textContent=t('syncbad');
+b.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:50;white-space:normal;text-align:left;background:var(--panel);border:1px solid #ff8a8a';
+b.onclick=()=>b.remove();document.body.append(b)}if(tab==='set')render()}
+// short fingerprint, so restore markers do not store a second copy of every item
+window.sig=v=>{const s=JSON.stringify(v)??'';let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return s.length+':'+(h>>>0)};
+// What a restore brought in never overrides the cloud copy. A restore made while signed out (force)
+// is set aside for every item the cloud already has, unless the item was edited afterwards.
+function cloudWins(mine,base,theirs){let marks=[],u=null;try{marks=JSON.parse(localStorage.getItem('alo.imported'))}catch{}try{u=JSON.parse(localStorage.getItem('alo.undo'))}catch{}
+for(const{k,id,h,force,had,before}of Array.isArray(marks)?marks:[]){const c=items(k,theirs[k]),m=items(k,mine[k]);
+if(c[id]===undefined||m[id]===undefined||sig(m[id])!==h||(!force&&items(k,base[k])[id]!==undefined))continue;
+m[id]=force&&had?before:c[id];mine[k]=JSON.stringify(m);if(u?.log)u.log=u.log.filter(x=>x.key!==k||x.id!==id)}
+if(u)try{localStorage.setItem('alo.undo',JSON.stringify(u))}catch{}return mine}
+async function run(tries=0){if(!user||!ready)return false;const uid=user.id;
+const{data,error}=await sb.from('user_data').select('data,stamp').maybeSingle();if(error||user?.id!==uid)return false;
+// damaged cloud data: change nothing on either side and say so
+if(data&&damaged(data.data)){flag(true);return false}
+const before=dump(),base=store.get('base',{}),theirs=cloudCopy(data?.data||{},base),merged=merge(base,cloudWins(repair(before,base),base,theirs),theirs);
+if(!same(before,merged)){const put=o=>{for(const k of Object.keys(dump()))localStorage.removeItem(k);for(const[k,v]of Object.entries(o))localStorage.setItem(k,v)};
+// if storage fills up halfway, put the old data back: a half-written copy would look like deletions
+try{put(merged)}catch{put(before);return false}
 if(pid()&&!profiles().some(x=>x.id===pid()))store.set('profile','');reloadData()}
 if(!data||!same(data.data||{},merged)){const row={data:merged,stamp:Math.max(Date.now(),(data?.stamp||0)+1)};
 // only overwrite the copy we just read; if another device got there first, merge again
 const r=data?await sb.from('user_data').update(row).eq('user_id',uid).eq('stamp',data.stamp).select('stamp'):await sb.from('user_data').insert({user_id:uid,...row}).select('stamp');
-if(r.error||!r.data?.length){if(tries<3)return run(tries+1);return}}
-store.set('base',merged)}
+if(r.error||!r.data?.length){if(tries<3)return run(tries+1);return false}}
+store.set('base',merged);try{localStorage.removeItem('alo.imported')}catch{}flag(false);return true}
 window.onUserData=()=>{clearTimeout(pushT);pushT=setTimeout(sync,2000)};
-const wipe=()=>{for(const k of Object.keys(dump()))localStorage.removeItem(k);try{Object.keys(localStorage).filter(k=>k.startsWith('alo.sub.')).forEach(k=>localStorage.removeItem(k))}catch{}store.del('base')};
+const wipe=()=>{for(const k of Object.keys(dump()))localStorage.removeItem(k);try{Object.keys(localStorage).filter(k=>k.startsWith('alo.sub.')).forEach(k=>localStorage.removeItem(k))}catch{}store.del('base');store.del('undo');store.del('imported')};
 // Another account's local data is never uploaded.
 async function pull(){const owner=store.get('owner','');if(owner&&owner!==user.id){wipe();store.set('profile','')}
 store.set('owner',user.id);ready=true;reloadData();await sync()}
 addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 function newPassword(){cleanup();dlg.innerHTML=`<div class="head"><h3>${t('newpw')}</h3><button class="btn" data-close>${t('close')}</button></div><div class="field"><input id="npw" type="password" autocomplete="new-password" aria-label="${t('newpw')}" placeholder="${t('pass')}"><button class="btn pri" data-x="savepw">${t('savepw')}</button></div><p class="note" id="msg" role="status"></p>`;show()}
-if(on){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>{sb=supabase.createClient(C.url,C.key);sb.auth.onAuthStateChange((e,session)=>{if(e==='PASSWORD_RECOVERY')setTimeout(newPassword,0);const was=user?.id;user=session?.user||null;if(user&&user.id!==was)setTimeout(pull,0);if(tab==='set')render()})};document.head.append(s)}
+if(on){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>{sb=supabase.createClient(C.url,C.key);sb.auth.onAuthStateChange((e,session)=>{if(e==='PASSWORD_RECOVERY')setTimeout(newPassword,0);const was=user?.id;user=session?.user||null;if(!user||user.id!==was)flag(false);if(user&&user.id!==was)setTimeout(pull,0);if(tab==='set')render()})};document.head.append(s)}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const{x,v,f}=b.dataset;
 if(x==='prof'){store.set('profile',v);reloadData()}
