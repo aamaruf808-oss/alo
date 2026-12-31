@@ -234,7 +234,9 @@ else if('close'in d)dlg.close()
 else if(d.accent){cfg.accent=d.accent;store.set('cfg',cfg);render()}
 else if('export'in d)$('#bk').value=JSON.stringify({saved,prog,rate,cfg})
 else if('copy'in d){try{await navigator.clipboard.writeText($('#bk').value||JSON.stringify({saved,prog,rate,cfg}));toast('done')}catch{$('#bk').select()}}
-else if('clear'in d){if(Date.now()-armed>4000){armed=Date.now();b.textContent=t('sure');return}try{Object.keys(localStorage).filter(k=>/^alo\.((p\d+\.)?(saved|prog|rate)|sub\..*|profiles|profile|key|jf|undo|imported)$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}saved={};prog={};rate={};trend=[];window.onUserData?.();render();loadTrend();toast('done')}});
+else if('clear'in d){if(Date.now()-armed>4000){armed=Date.now();b.textContent=t('sure');return}try{Object.keys(localStorage).filter(k=>/^alo\.((p\d+\.)?(saved|prog|rate)|sub\..*|profiles|profile|key|jf|undo|imported|bad\..*)$/.test(k)).forEach(k=>localStorage.removeItem(k));
+// signed out, this clears the device only: forget the last synced copy so sign-in brings the cloud lists back
+if(!window.signedIn?.())localStorage.removeItem('alo.base')}catch{}saved={};prog={};rate={};trend=[];window.onUserData?.();render();loadTrend();toast('done')}});
 document.addEventListener('change',e=>{if(e.target.id==='mine'){const x=e.target.files[0];if(x)player(null,x);return}const k=e.target.dataset?.cfg;if(k){cfg[k]=e.target.type==='checkbox'?e.target.checked:k==='speed'?+e.target.value:e.target.value;store.set('cfg',cfg);apply()}else if(e.target.id==='sort'){sort=e.target.value;render()}});
 document.addEventListener('keydown',e=>{const v=$('#v');if(!v||/INPUT|SELECT|BUTTON|VIDEO|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
 if(k===' '){e.preventDefault();v.paused?v.play().catch(()=>{}):v.pause()}else if(k==='arrowleft')v.currentTime-=10;else if(k==='arrowright')v.currentTime+=10;else if(k==='f')full();else if(k==='m')v.muted=!v.muted});

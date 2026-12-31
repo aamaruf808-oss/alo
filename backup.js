@@ -62,7 +62,7 @@ function apply(changes){const next={},log=[],out=!user;let marks=readMarks();
 for(const{s,id,after}of changes){const key=pk(s),cur=next[key]||(next[key]=s==='cfg'?{...cfg}:read(s));
 const had=Object.hasOwn(cur,id),before=cur[id],h=sig(after),mine=m=>m.k===key&&m.id===id,prev=marks.find(mine);
 log.push({key,s,id,had,before,h,mark:prev});marks=marks.filter(m=>!mine(m));
-if(out||(!had&&s!=='cfg')){const chain=prev&&had&&prev.h===sig(before),was=chain?prev.had:had;
+if(out||(!had&&s!=='cfg')){const chain=prev&&!prev.was&&had&&prev.h===sig(before),was=chain?prev.had:had;
 marks.push({k:key,id,h,force:out||!!(chain&&prev.force),had:was,before:was?(chain?prev.before:before):undefined})}
 cur[id]=after}
 next['alo.undo']={owner:owner(),log};next['alo.imported']=marks;write(next,true);refresh()}
@@ -70,7 +70,9 @@ function undo(){let u;try{u=JSON.parse(localStorage.getItem('alo.undo'))}catch{}
 for(const c of u.log){const cur=next[c.key]||(next[c.key]=(()=>{try{return JSON.parse(localStorage.getItem(c.key))||{}}catch{return{}}})());
 // leave anything that changed after the restore
 if(!Object.hasOwn(cur,c.id)||sig(cur[c.id])!==c.h)continue;if(c.had)cur[c.id]=c.before;else{delete cur[c.id];if(c.s==='cfg')gone.push(c.id)}
-marks=marks.filter(m=>m.k!==c.key||m.id!==c.id);if(c.mark)marks.push(c.mark)}
+marks=marks.filter(m=>m.k!==c.key||m.id!==c.id);
+// if the cloud value changed after the restore, sync keeps the cloud value, not the undone one
+if(c.had)marks.push({k:c.key,id:c.id,h:sig(c.before),was:c.h});else if(c.mark)marks.push(c.mark)}
 next['alo.imported']=marks;write(next);localStorage.removeItem('alo.undo');
 // settings that did not exist before must leave the running app too
 for(const k of gone)delete cfg[k];refresh();return true}
@@ -89,12 +91,14 @@ ${p.conflicts.length?`<p class="note">${t('bk_rule')}</p><label><input type="che
 <div class="acts"><button class="btn pri" data-bk="apply" ${p.changes.length?'':'disabled'}>${t('bk_apply')}</button><button class="btn" data-close>${t('bk_cancel')}</button></div>${p.changes.length?'':`<p class="note">${t('bk_nothing')}</p>`}`;show()}
 async function startRestore(){const text=$('#bk').value;let checked;try{checked=BK.check(text)}catch(e){toast(typeof e==='string'?e:'bad');return}
 // signed in: bring the newest cloud copy first, so the preview and the merge are current
-if(user&&!(await window.syncNow?.())){toast(window.syncBad?'syncbad':'bk_off');return}
+if(user&&!(await window.syncNow?.())){toast(window.syncBad||'bk_off');return}
 pending=checked;preview()}
 addEventListener('click',async e=>{const b=e.target.closest('[data-import],[data-bk]');if(!b)return;
 if(b.hasAttribute('data-import'))return startRestore();
-if(b.dataset.bk==='undo'){try{if(BK.undo())toast('bk_undone')}catch{toast('bk_space')}return}
-if(!pending)return;if(user&&!(await window.syncNow?.())){dlg.close();toast(window.syncBad?'syncbad':'bk_off');return}
+if(b.dataset.bk==='undo'){// signed in: fetch the newest cloud copy first, so newer changes are left alone
+if(user&&!(await window.syncNow?.())){toast(window.syncBad||'bk_off');return}
+try{if(BK.undo()){toast('bk_undone');if(user)window.syncNow?.()}}catch{toast('bk_space')}return}
+if(!pending)return;if(user&&!(await window.syncNow?.())){dlg.close();toast(window.syncBad||'bk_off');return}
 try{BK.apply(BK.plan(pending.data,$('#bkuse')?.checked||false).changes);pending=null;dlg.close();toast('done')}catch{dlg.close();toast('bk_space')}});
 addEventListener('change',e=>{if(e.target.id==='bkuse')preview()});
 const beforeBackup=render;
