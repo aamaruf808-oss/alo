@@ -1,0 +1,57 @@
+/* NOCTRA look: matches the reference design (deep night violet, framed panels, side menu) */
+:root{--edge:color-mix(in srgb,var(--acc) 24%,transparent)}
+body{background:radial-gradient(900px 520px at 90% -8%,#4a14a855,transparent 70%),radial-gradient(700px 520px at -12% 55%,#2a0d6655,transparent 70%),var(--bg) fixed}
+.me{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:color-mix(in srgb,var(--acc) 25%,var(--bg));display:grid;place-items:center;cursor:pointer}
+.me svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2}
+aside#nav button.side,aside#nav .motto{display:none}
+/* posters */
+.card{flex-basis:128px}.card .poster{aspect-ratio:2/3;border-radius:12px;border:1px solid var(--edge)}
+.poster.named{align-items:flex-end;justify-content:flex-start;padding:10px;font-size:13px}.poster.named.real span,.poster.named span{opacity:1;text-shadow:0 1px 8px #000}
+.all{margin-left:auto;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:8px}
+.head{display:flex;align-items:center;gap:8px}.head .arrows{margin-left:0}
+.row.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));overflow:visible}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 18px;scrollbar-width:none;border-bottom:1px solid var(--edge);padding-bottom:10px}
+.tabs button{flex:none;background:none;border:0;border-radius:10px;color:var(--mute);font:inherit;font-size:14px;padding:9px 14px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--on)}
+.item em{display:block;font-style:normal;font-size:11px;color:color-mix(in srgb,var(--acc) 55%,var(--ink));margin-top:2px}
+/* add-on store */
+.store{margin-bottom:22px}.storehead{display:flex;gap:12px;align-items:center}.storehead h2{margin:0}
+.storehead>svg{width:34px;height:34px;fill:none;stroke:var(--acc);stroke-width:1.8;flex:none}
+.storebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}.storebar .tabs{margin:0;border:0;padding:0}
+.storebar input{flex:1 1 200px;max-width:320px;padding:10px 14px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:inherit}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.addon{display:grid;grid-template-columns:52px 1fr;gap:6px 12px;align-content:start;padding:14px;border:1px solid var(--edge);border-radius:16px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.addon[hidden]{display:none}.addon h4{margin:0;font-size:15px}.addon p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.addon>.note{grid-column:1/-1;padding:4px 0 0!important}
+.mark{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,var(--acc),color-mix(in srgb,var(--acc) 30%,#05030f))}
+.mark svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.addon footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px}.addon footer .btn{padding:8px 18px;border-radius:10px;font-size:13px}
+.tag_{font-size:11px;padding:4px 9px;border-radius:8px;background:#f5b94222;color:#f5b942;margin-right:auto}
+.link{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:8px}
+.custom{margin-top:14px;padding:16px;border:1px dashed var(--edge);border-radius:16px;display:grid;gap:8px}.custom h4,.custom p{margin:0}
+.custom input{padding:11px 14px;border:1px solid var(--edge);background:var(--panel);color:var(--mute);font:inherit}.custom .btn{opacity:.6;cursor:default}
+/* profile */
+.who{display:flex;gap:14px;align-items:center;margin-bottom:16px}.who h2{margin:0}.who p{margin:0}
+.face{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--on);background:var(--acc);box-shadow:0 0 30px color-mix(in srgb,var(--acc) 55%,transparent)}
+body[data-page=profile] .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}body[data-page=profile] .tile{text-align:center;cursor:default;border:1px solid var(--edge)}
+.menu{margin-top:14px;padding:6px}.menu button{display:flex;width:100%;gap:12px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:14px 10px;cursor:pointer;text-align:left}
+.menu button:last-child{border:0}.menu svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2}.menu span{flex:1}.menu i{font-style:normal;color:var(--mute)}
+.group{border:1px solid var(--edge)}
+/* title page */
+dialog{border:1px solid var(--edge)}
+.det h2{font-size:clamp(26px,6vw,38px);font-weight:800}
+.also{margin-top:18px}.also .row{margin:0;padding:6px 0}.also .all{display:none}
+@media(max-width:899px){aside#nav button{font-size:9.500px}.top{gap:6px}}
+@media(min-width:900px){
+aside#nav{background:linear-gradient(180deg,#0e0724,#07041a);border-right:1px solid var(--edge)!important;overflow-y:auto}
+aside#nav button.side{display:flex}
+aside#nav button{padding:11px 14px}
+aside#nav button.gap{margin-top:26px}
+aside#nav button.on{background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 35%,transparent));box-shadow:none;color:#fff!important}
+aside#nav .motto{display:block;margin:auto 0 0;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;font-size:13px;line-height:1.5}
+.card{flex-basis:150px}
+dialog:has(.det){width:min(1040px,92vw);max-width:92vw;max-height:92vh}
+dialog:has(.det) .det{display:grid;grid-template-columns:270px 1fr;gap:26px;align-items:start}
+dialog:has(.det) .det>.poster{width:100%}}
+.tabs button.on{color:#fff!important}
+.item{min-width:0}.item>.card{width:100%;display:block}.item .poster{width:100%}
